@@ -1025,4 +1025,54 @@ window.__test={cam,coins,etat:()=>({communeActive,adversaireActive,surfaceActive
 })();
 </script>
 
+
+<style>
+#ctt-analytics-consent{position:fixed;inset:auto 12px 12px;z-index:100000;background:#fff3df;color:#24140f;border:2px solid #ffc52e;border-radius:12px;padding:16px;max-width:520px;margin:auto;box-shadow:0 6px 28px #0009;font:15px system-ui,sans-serif;user-select:text}
+#ctt-analytics-consent p{margin:0 0 12px;line-height:1.4}
+#ctt-analytics-consent .ctt-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#ctt-analytics-consent button{min-height:42px;padding:9px 16px}
+#ctt-analytics-consent [data-choice="yes"]{background:#12945a;color:white}
+#ctt-analytics-consent [data-choice="no"]{background:#24140f;color:white}
+</style>
+<div id="ctt-analytics-consent" role="dialog" aria-modal="true" aria-labelledby="ctt-consent-title" hidden>
+  <p id="ctt-consent-title"><strong>Mesure d’audience</strong></p>
+  <p>Avec ton accord, Google Analytics mesure les visites du jeu afin de nous aider à l’améliorer. Tu peux refuser : le jeu restera entièrement accessible.</p>
+  <div class="ctt-actions">
+    <button type="button" data-choice="no">Refuser</button>
+    <button type="button" data-choice="yes">Accepter</button>
+  </div>
+</div>
+<script>
+(function(){
+  const measurementId = 'G-LVYVC5MPDW';
+  const storageKey = 'ctt_analytics_consent_v1';
+  function activerAnalytics(){
+    if (window.__cttAnalyticsLoaded) return;
+    window.__cttAnalyticsLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', measurementId);
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+    document.head.appendChild(s);
+  }
+  const panneau = document.getElementById('ctt-analytics-consent');
+  let choix = null;
+  try { choix = localStorage.getItem(storageKey); } catch(e) {}
+  if (choix === 'yes') { activerAnalytics(); }
+  else if (choix !== 'no') { panneau.hidden = false; }
+  panneau.addEventListener('click', function(e){
+    const bouton = e.target.closest('button[data-choice]');
+    if (!bouton) return;
+    const valeur = bouton.getAttribute('data-choice');
+    try { localStorage.setItem(storageKey, valeur); } catch(e) {}
+    panneau.hidden = true;
+    if (valeur === 'yes') activerAnalytics();
+  });
+})();
+</script>
+
 </body></html>
