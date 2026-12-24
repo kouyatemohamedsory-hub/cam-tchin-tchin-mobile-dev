@@ -1,0 +1,1000 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="description" content="Jeu de football 3D de quartier à Abidjan, jouable au clavier ou au tactile. Match à cinq sur terre rouge."><meta name="theme-color" content="#24140f"><title>CAM TCHIN TCHIN V10 — ZÉBIÉ & ALL STAR CI</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Semi+Condensed:wght@500;700&display=swap"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+/* plein écran : scène 3D, score en haut, commandes en bas ; palette latérite et maillots */
+:root{--terre:#a8431f;--nuit:#24140f;--creme:#fff3df;--jaune:#ffc52e;--vert:#12945a;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--nuit);color:var(--creme);font-family:'Barlow Semi Condensed',system-ui,sans-serif;touch-action:auto;user-select:none;-webkit-user-select:none}
+#jeu{position:relative;height:100%;width:100%}
+canvas{display:block;position:absolute;inset:0;pointer-events:none}
+h1,h2,.f{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0}
+#score{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:var(--nuit);border-radius:8px;overflow:hidden;font-size:15px;white-space:nowrap}
+#score span{padding:6px 10px}
+#sA{background:var(--jaune);color:var(--nuit)}#sB{background:var(--vert)}
+#pts,#temps{font-variant-numeric:tabular-nums}
+#com{position:absolute;top:52px;left:16px;right:16px;text-align:center;font-weight:700;font-size:18px;text-shadow:0 2px 4px #000;pointer-events:none}
+#but{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:clamp(40px,12vw,100px);color:var(--jaune);text-shadow:0 5px 0 var(--nuit);pointer-events:none}
+#outils{position:absolute;top:8px;right:max(8px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:6px}
+button{position:relative;z-index:5;pointer-events:auto;font:700 15px 'Barlow Semi Condensed',system-ui,sans-serif;cursor:pointer;border:0;border-radius:8px;background:var(--creme);color:var(--nuit);padding:8px 12px}
+button:focus-visible{outline:3px solid var(--jaune)}
+.voile{position:absolute;inset:0;z-index:10;pointer-events:auto;display:flex;align-items:center;justify-content:center;background:#24140fd9;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto;touch-action:pan-y}
+.boite{max-width:460px;width:100%;margin:auto;padding-block:16px;text-align:center}
+.boite h1{font-size:clamp(30px,9vw,52px);color:var(--jaune);line-height:1.05}
+.boite p{font-size:17px;line-height:1.35}
+.choix{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.choix button[aria-pressed=true]{background:var(--jaune)}
+/* Sélection accueil robuste au tactile : cibles larges et zone réellement interactive */
+#menu{z-index:1000;pointer-events:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#menu .boite{position:relative;z-index:1001;pointer-events:auto;max-height:none}
+#menu button,#menu select{position:relative;z-index:1002;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:42px}
+#communes,#adversaires{gap:9px}
+#communes button,#adversaires button{min-width:88px;min-height:46px;padding:10px 12px}
+#adversaires button[aria-pressed=true]{background:var(--jaune);outline:2px solid #fff3df}
+#menu select{min-height:46px;max-width:100%;}
+@media(max-width:560px){#menu{align-items:flex-start}#menu .boite{padding-top:12px;padding-bottom:24px}#communes button,#adversaires button{flex:1 1 28%;min-width:0;font-size:14px}}
+.go{background:var(--terre);color:var(--creme);font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:20px;padding:12px 28px}
+#tactile{position:absolute;inset:auto 0 0 0;height:200px;pointer-events:none}
+#stick{touch-action:none;overscroll-behavior:contain;position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:28px;width:130px;height:130px;border-radius:50%;background:#fff3df33;border:2px solid #fff3df88;pointer-events:auto}
+#pouce{position:absolute;left:38px;top:38px;width:54px;height:54px;border-radius:50%;background:var(--creme)}
+.b{touch-action:none;overscroll-behavior:contain;position:absolute;width:68px;height:68px;border-radius:50%;padding:0;pointer-events:auto;opacity:.92;right:max(16px,env(safe-area-inset-right,0px))}
+#bTir{bottom:26px;background:var(--jaune);width:82px;height:82px}
+#bPasse{bottom:22px;margin-right:92px}#bTacle{bottom:118px}#bSprint{bottom:104px;margin-right:84px}
+#jauge{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:8px;background:#0008;border-radius:4px;overflow:hidden}
+[hidden]{display:none!important}
+@media(max-width:560px){#score{left:8px;transform:none;font-size:12px}#score span{padding:6px 7px}#outils button{font-size:13px;padding:6px 8px}#com{top:92px}}
+#jauge i{display:block;height:100%;width:0;background:var(--jaune)}
+#reglages{position:absolute;z-index:6;pointer-events:auto;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 12px;border-radius:12px;background:#24140fd9;z-index:3;pointer-events:auto}
+.reglage{display:flex;flex-direction:column;gap:2px;min-width:118px;font-size:12px;font-weight:700;text-align:center}
+.reglage input{width:118px;accent-color:var(--jaune);cursor:pointer}
+#bPower{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:205px;background:#e64b24;color:white;border:2px solid #fff3df;font-family:Bungee,Impact,sans-serif;z-index:4}
+#bPower:disabled{opacity:.45;filter:grayscale(1)}
+@media(max-width:700px){
+ html,body{width:100%;height:100%;overscroll-behavior:none} #jeu{height:100dvh;height:100svh;min-height:100svh} #score{top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;z-index:4}
+ #outils{top:max(42px,env(safe-area-inset-top));right:8px;flex-direction:row}#outils button{font-size:12px;padding:6px 9px}
+ #com{top:82px;font-size:15px}#reglages{top:48px;bottom:auto;left:50%;transform:translateX(-50%);gap:8px;padding:5px 8px;background:#24140fc9}
+ .reglage{min-width:clamp(88px,29vw,120px);font-size:10px}.reglage input{width:100%;height:22px;touch-action:pan-x}
+ #tactile{height:190px;bottom:max(4px,env(safe-area-inset-bottom));z-index:4}
+ #stick{width:112px;height:112px;left:12px;bottom:15px}#pouce{left:29px;top:29px;width:50px;height:50px}
+ .b{width:58px;height:58px;font-size:11px;right:12px}#bTir{width:72px;height:72px;bottom:14px}#bPasse{bottom:18px;margin-right:78px}#bTacle{bottom:94px}#bSprint{bottom:91px;margin-right:72px}
+ #bPower{bottom:196px;right:14px;font-size:11px;padding:7px 9px}
+ #jauge{bottom:188px;width:112px}
+}
+@media(max-height:520px) and (orientation:landscape){#reglages{top:6px;left:50%;transform:translateX(-50%)}#tactile{height:150px}#stick{width:94px;height:94px;bottom:8px}.b{width:52px;height:52px}#bTir{width:62px;height:62px}#bTacle{bottom:76px}#bSprint{bottom:74px}#bPower{bottom:158px}#jauge{bottom:150px}}
+
+#tactique{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}#tactique label{display:block;font-size:13px;margin:4px 0}#tactique select{max-width:100%;padding:7px;border-radius:7px;background:#fff3df;color:#24140f;font-weight:700}#tactique .terrain-mini{grid-column:1/-1;background:linear-gradient(90deg,#367c45,#286b3b);border:2px solid #fff3df;border-radius:10px;padding:8px;text-align:center}#tactique .lignes{display:flex;justify-content:space-around;gap:4px;font-size:12px}#tactique .ligne{background:#ffffff25;border-radius:7px;padding:5px;flex:1}#modeMulti{width:100%;padding:8px;border-radius:8px;background:#fff3df;color:#24140f;font-weight:700}#sonInfo{font-size:12px;opacity:.85}@media(max-width:560px){#tactique{grid-template-columns:1fr}#tactique .terrain-mini{grid-column:auto}}
+
+/* --- correctifs iPhone --- */
+html:root{padding:0}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#jeu{position:fixed;inset:0;width:auto;height:auto;min-height:0}
+button{touch-action:manipulation;-webkit-user-select:none}
+input,select,#tactique select,#adversaire{font-size:16px!important}
+input[type=text],input:not([type]){-webkit-user-select:text;user-select:text}
+.voile{align-items:flex-start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#score{top:max(8px,env(safe-area-inset-top,0px))}
+#outils{top:max(8px,env(safe-area-inset-top,0px))}
+#bPower.arme{background:var(--jaune);color:var(--nuit);animation:pouls .5s infinite alternate}
+@keyframes pouls{to{box-shadow:0 0 16px 6px #ffc52e}}
+/* écrans tactiles : les curseurs n'apparaissent qu'en pause pour ne rien masquer */
+.tactile #reglages{display:none}
+.tactile.en-pause #reglages{display:flex;top:50%;bottom:auto}
+.tactile #tactile{bottom:env(safe-area-inset-bottom,0px)}
+.tactile #pouce{left:calc(50% - 25px);top:calc(50% - 25px);width:50px;height:50px}
+.tactile #stick{left:max(12px,env(safe-area-inset-left,0px))}
+.tactile .b{right:max(12px,env(safe-area-inset-right,0px))}
+.tactile #bPower{bottom:calc(env(safe-area-inset-bottom,0px) + 212px);right:max(12px,env(safe-area-inset-right,0px))}
+.tactile #jauge{bottom:calc(env(safe-area-inset-bottom,0px) + 188px)}
+@media(max-width:700px){
+ #jeu{height:auto;min-height:0}
+ #score{top:max(6px,env(safe-area-inset-top,0px))}
+ #outils{top:calc(env(safe-area-inset-top,0px) + 40px)}
+ #com{top:calc(env(safe-area-inset-top,0px) + 82px)}
+ .tactile #bPower{bottom:calc(env(safe-area-inset-bottom,0px) + 172px)}
+ .tactile #jauge{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #com{top:44px}
+ #score{left:50%;transform:translateX(-50%)}
+ .tactile #bPower{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
+ .tactile #jauge{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+}
+#zoneStick{display:none;position:absolute;left:0;bottom:0;width:48%;height:55%;z-index:3;touch-action:none}
+.tactile #zoneStick{display:block}
+#regles{text-align:left;margin:12px 0;padding:10px 14px;border:1px solid #fff3df55;border-radius:12px;background:#0003;font-size:14px;line-height:1.4}
+#regles summary{font-weight:700;font-size:16px;cursor:pointer;color:var(--jaune);text-align:center}
+#regles ul{margin:8px 0;padding-left:18px}#regles li{margin:3px 0}
+#resumeSalon{font-size:14px;line-height:1.5;margin:6px 0}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+</style>
+</head><body>
+<div id="jeu">
+  <div id="score" class="f"><span id="sA">ABOBO</span><span id="pts">0 - 0</span><span id="sB">COCODY</span><span id="temps">3:00</span></div>
+  <div id="com" aria-live="polite"></div>
+  <div id="but" class="f" hidden>BUUUT !</div>
+  <div id="outils"><button id="bPause">Pause</button><button id="bSon">Son : oui</button><button id="bVue">Vue : ballon</button></div>
+  <div id="jauge"><i></i></div>
+  <div id="reglages">
+    <label class="reglage">PUISSANCE PASSE <input id="curseurPasse" type="range" min="6" max="24" value="15"><span id="valPasse">15</span></label>
+    <label class="reglage">PUISSANCE TIR <input id="curseurTir" type="range" min="12" max="32" value="23"><span id="valTir">23</span></label>
+  </div>
+  <button id="bPower" disabled>POWERSHOT ×2</button>
+  <div id="zoneStick"></div>
+  <div id="tactile" hidden>
+    <div id="stick"><div id="pouce"></div></div>
+    <button class="b" id="bTir">TIR</button><button class="b" id="bPasse">PASSE</button><button class="b" id="bTacle">TACLE</button><button class="b" id="bSprint">SPRINT</button>
+  </div>
+  <div class="voile" id="menu"><div class="boite">
+    <h1>CAM TCHIN TCHIN</h1>
+    <p><b>Un vrai derby de communes</b> : choisis ton équipe, ton adversaire et le terrain. Chaque commune possède son maillot et sa capacité spéciale.</p>
+    <p id="aide">⚠️ Si ce message reste affiché, le jeu ne peut pas fonctionner ici : ouvre son lien dans Chrome ou Safari (pas depuis l’application Fichiers).</p>
+    <details id="regles" open><summary>📋 RÈGLES DU JEU</summary>
+      <ul>
+        <li><b>But :</b> marquer plus de buts que l'adversaire avant la fin du temps (2, 3 ou 5 min). Le match nul est possible.</li>
+        <li><b>Équipes :</b> 5 contre 5, gardien compris. Tu diriges le joueur entouré d'un anneau blanc ; le jeu gère les autres.</li>
+        <li><b>Jeu de quartier :</b> pas de touche, pas de hors-jeu, pas de faute. Les pneus renvoient le ballon.</li>
+        <li><b>Tacle :</b> pour arracher le ballon.</li>
+        <li><b>Powershot :</b> 2 par équipe et par match. Sans le ballon, il reste armé 4 secondes et part au premier contact.</li>
+        <li><b>Sur téléphone :</b> joystick à gauche ; maintiens TIR puis relâche ; boutons PASSE, TACLE, SPRINT et POWERSHOT à droite.</li>
+        <li><b>Sur ordinateur :</b> ZQSD pour bouger, Maj gauche sprint, Espace tir, E passe, F tacle, R powershot, P pause.</li>
+        <li><b>Caméra :</b> le bouton « Vue » passe du suivi du ballon au terrain entier.</li>
+        <li><b>En ligne :</b> crée un salon et envoie le lien ou le code. Chacun choisit son équipe, le créateur choisit le terrain et la durée. L'invité appuie sur « Je suis prêt », puis le créateur lance le match.</li>
+      </ul>
+    </details>
+    <p><b>CHOISIS TON TERRAIN</b></p>
+    <div class="choix" id="surfaces">
+      <button data-surface="terre" aria-pressed="true">Terre rouge</button>
+      <button data-surface="bitume">Bitume</button>
+      <button data-surface="beton">Béton</button>
+      <button data-surface="sable">Sable</button>
+      <button data-surface="synthetique">Synthétique</button>
+    </div>
+    <p id="surfaceInfo" style="font-size:13px;opacity:.85">Poussière, rebonds irréguliers et appuis adaptés à la latérite.</p>
+    <p><b>CHOISIS TON ÉQUIPE — SON MAILLOT ET SA CAPACITÉ</b></p>
+    <div class="choix" id="communes">
+      <button data-commune="abobo" aria-pressed="true">Abobo</button><button data-commune="yopougon">Yopougon</button><button data-commune="adjame">Adjamé</button><button data-commune="cocody">Cocody</button><button data-commune="treichville">Treichville</button><button data-commune="portbouet">Port-Bouët</button><button data-commune="marcory">Marcory</button><button data-commune="koumassi">Koumassi</button><button data-commune="plateau">Plateau</button><button data-commune="attecoube">Attécoubé</button><button data-commune="bingerville">Bingerville</button><button data-commune="songon">Songon</button>
+    </div>
+    <p id="communeInfo" style="font-size:13px;opacity:.85">Abobo : ambiance populaire, marché et habitat dense.</p>
+    <p><b>CHOISIS L’ÉQUIPE ADVERSE</b></p>
+    <div class="choix"><select id="adversaire" aria-label="Équipe adverse" style="font:700 15px 'Barlow Semi Condensed';padding:9px 12px;border-radius:8px;background:#fff3df;color:#24140f;border:0;max-width:100%"></select></div>
+    <div class="choix" id="adversaires" aria-label="Choisir l'équipe adverse"></div>
+    <p id="identites" style="font-size:13px;line-height:1.45;opacity:.9"></p>
+    <div class="choix" id="duree"><button data-v="120">2 min</button><button data-v="180" aria-pressed="true">3 min</button><button data-v="300">5 min</button></div>
+    <div class="choix" id="niv"><button data-v="0.8">Tranquille</button><button data-v="0.92" aria-pressed="true">Normal</button><button data-v="1.04">Chaud</button></div>
+    <p><b>MODE DE JEU</b></p><select id="modeMulti"><option value="solo">1 joueur contre l'ordinateur</option><option value="local">2 joueurs sur le même clavier</option></select>
+    <section id="zebieBox" style="margin:14px 0;padding:12px;border:2px solid #ffc52e;border-radius:12px;background:linear-gradient(135deg,#402016,#1d130f);text-align:left">
+      <h2 style="font-size:20px;color:#ffc52e;text-align:center">🏆 PARCOURS ZÉBIÉ</h2>
+      <p style="font-size:13px;text-align:center;margin:6px 0">Conquiers les communes une à une. Chaque victoire débloque le prochain derby. La finale ALL STAR t’attend au bout du parcours.</p>
+      <div id="zebieProgress" aria-live="polite" style="font-weight:700;text-align:center;margin:8px 0">Chargement de ta progression…</div>
+      <div class="choix"><button type="button" id="bZebie" class="go">JOUER LE PARCOURS</button><button type="button" id="bZebieOff">MATCH LIBRE</button></div>
+      <div id="zebieStats" style="font-size:12px;text-align:center;opacity:.9"></div>
+    </section>
+    <section id="profilBox" style="margin:12px 0;padding:12px;border:1px solid #fff3df66;border-radius:12px;background:#0004;text-align:left">
+      <h2 style="font-size:18px;color:#ffc52e;text-align:center">👤 PROFIL & CLASSEMENT LOCAL</h2>
+      <label for="pseudoJoueur" style="font-weight:700;font-size:13px">TON PSEUDO</label>
+      <input id="pseudoJoueur" type="text" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" style="display:block;width:100%;box-sizing:border-box;padding:9px;border-radius:7px;border:0;margin:5px 0 9px">
+      <label for="ballSkin" style="font-weight:700;font-size:13px">PERSONNALISATION DU BALLON</label>
+      <select id="ballSkin" style="display:block;width:100%;padding:8px;border-radius:7px;margin:5px 0 9px;background:#fff3df;color:#24140f"><option value="classic">Classique — offert</option><option value="gold">Or — 3 victoires</option><option value="orange">Orange — 5 victoires</option><option value="lagoon">Lagune — 10 victoires</option></select>
+      <div id="profilStats" aria-live="polite" style="font-size:12px;text-align:center"></div>
+      <div style="font-size:13px;font-weight:700;margin-top:8px">🏅 CLASSEMENT DES COMMUNES (sur cet appareil)</div>
+      <ol id="classementCommunes" style="font-size:12px;margin:5px 0;padding-left:24px"></ol>
+      <div style="border-top:1px solid #fff3df44;margin-top:10px;padding-top:9px">
+        <div style="font-size:13px;font-weight:700">🌍 CLASSEMENT MONDIAL</div>
+        <p id="statutClassementGlobal" aria-live="polite" style="font-size:12px;margin:5px 0">Classement cloud non configuré : tes résultats restent sur cet appareil.</p><ol id="classementGlobal" style="font-size:12px;margin:5px 0;padding-left:24px"></ol>
+        <button type="button" id="exporterStats" style="font-size:12px">EXPORTER MES STATISTIQUES</button>
+      </div>
+    </section>
+    <section id="tournoiBox" style="margin:12px 0;padding:12px;border:1px solid #d7a64b;border-radius:12px;background:#302016;text-align:left">
+      <h2 style="font-size:18px;color:#ffc52e;text-align:center">🏆 COUPE DES QUARTIERS</h2>
+      <p style="font-size:12px;text-align:center">Un mini-tournoi à élimination directe : demi-finale puis finale. Les autres équipes sont simulées localement.</p>
+      <div id="tournoiEtat" style="font-size:12px;text-align:center;margin:8px 0">Aucun tournoi en cours.</div>
+      <div class="choix"><button type="button" id="bTournoi" class="go">LANCER LA COUPE</button></div>
+    </section>
+    <div id="onlineBox" style="margin:12px 0;padding:12px;border:1px solid #ffc52e88;border-radius:12px;background:#0003">
+      <b>🌐 MULTIJOUEUR EN LIGNE — 2 TÉLÉPHONES</b>
+      <p style="font-size:13px;margin:6px 0">Un joueur crée le salon et partage le code. L'autre rejoint depuis son téléphone.</p>
+      <div class="choix"><button type="button" id="creerSalon">CRÉER UN SALON</button></div>
+      <div id="codeSalon" style="font-size:24px;color:#ffc52e;font-family:Bungee,Impact,sans-serif;letter-spacing:3px"></div>
+      <div class="choix"><button type="button" id="inviter" hidden>ENVOYER L’INVITATION</button></div>
+      <div class="choix"><input id="saisieCode" maxlength="6" placeholder="CODE DU SALON" autocapitalize="characters" style="width:145px;padding:10px;border-radius:8px;border:0;text-align:center;font-weight:700;letter-spacing:2px"><button type="button" id="rejoindreSalon">REJOINDRE</button></div>
+      <div id="resumeSalon" hidden></div>
+      <div id="etatReseau" role="status" style="font-size:12px;min-height:18px">En attente d'une connexion.</div>
+    </div>
+    <p><b>TACTIQUE — PLACE TES 4 JOUEURS DE CHAMP</b></p>
+    <div id="tactique">
+      <div><label>Formation équipe 1 <select id="formationA"><option value="121">1-2-1</option><option value="112">1-1-2</option><option value="103">1-0-3</option></select></label><div id="rolesA"></div></div>
+      <div><label>Formation équipe 2 <select id="formationB"><option value="121">1-2-1</option><option value="112">1-1-2</option><option value="103">1-0-3</option></select></label><div id="rolesB"></div></div>
+      <div class="terrain-mini"><b>APERÇU TACTIQUE</b><div class="lignes"><div class="ligne">DÉFENSE<br><span id="prevD">1</span></div><div class="ligne">MILIEU<br><span id="prevM">2</span></div><div class="ligne">ATTAQUE<br><span id="prevA">1</span></div></div></div>
+    </div>
+    <p id="sonInfo">Identités sonores originales : rythmes coupé-décalé, afro-urbains et drill ivoirienne — sans reprendre de morceaux existants.</p>
+    <button class="go" id="jouer">COUP D'ENVOI</button>
+  </div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+// Menu autonome : les choix restent utilisables même si WebGL/Three.js échoue.
+// Le menu ne dépend donc plus du démarrage du moteur 3D.
+(function initialiserMenuAutonome(){
+  const noms={abobo:'Abobo',yopougon:'Yopougon',adjame:'Adjamé',cocody:'Cocody',treichville:'Treichville',portbouet:'Port-Bouët',marcory:'Marcory',koumassi:'Koumassi',plateau:'Plateau',attecoube:'Attécoubé',bingerville:'Bingerville',songon:'Songon'};
+  const infos={abobo:'Ambiance populaire, marché de quartier, habitat dense et rues animées.',yopougon:'Grand quartier festif : maquis, enseignes colorées et ambiance musicale.',adjame:'Pôle commercial : étals, auvents de marché et bâtiments serrés.',cocody:'Quartier résidentiel : villas, jardins, palmiers et bâtiments plus espacés.',treichville:'Ambiance urbaine et sportive, avec une silhouette de tribunes en arrière-plan.',portbouet:'Ambiance littorale : sable, palmiers et repère côtier stylisé.',marcory:'Quartier urbain mixte, immeubles, commerces et voies animées.',koumassi:'Quartier populaire et actif : ateliers, petits commerces et habitat dense.',plateau:'Centre d’affaires : silhouettes de tours et architecture verticale.',attecoube:'Relief de colline, végétation et maisons étagées.',bingerville:'Ambiance plus calme et verdoyante, avec bâtiments bas et jardins.',songon:'Paysage périphérique et lagunaire : végétation, palmiers et habitats espacés.'};
+  const communes=document.getElementById('communes'),adversaires=document.getElementById('adversaires'),select=document.getElementById('adversaire');
+  if(!communes||!adversaires||!select)return;
+  window.__cttMenuSelection={commune:'abobo',adversaire:'cocody'};
+  const dernierTap=new WeakMap();
+  function lierAppui(el,fn){
+    const executer=e=>{const maintenant=Date.now();if(maintenant-(dernierTap.get(el)||0)<420)return;dernierTap.set(el,maintenant);if(e.type==='touchend')e.preventDefault();fn(e)};
+    el.addEventListener('touchend',executer,{passive:false});
+    el.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')executer(e)});
+    el.addEventListener('click',e=>executer(e));
+  }
+  window.__cttBindTap=lierAppui;
+  const choisir=(type,id)=>{
+    const st=window.__cttMenuSelection;
+    if(type==='commune'){
+      if(!noms[id])return;
+      st.commune=id;
+      if(st.adversaire===id)st.adversaire=Object.keys(noms).find(k=>k!==id)||'cocody';
+      communes.querySelectorAll('[data-commune]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.commune===id)));
+      const info=document.getElementById('communeInfo');if(info)info.textContent=noms[id]+' : '+infos[id];
+    }else{
+      if(!noms[id])return;
+      if(id===st.commune)id=Object.keys(noms).find(k=>k!==st.commune)||id;
+      st.adversaire=id;
+    }
+    adversaires.querySelectorAll('[data-adversaire]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adversaire===st.adversaire)));
+    select.value=st.adversaire;
+    const ident=document.getElementById('identites');if(ident)ident.textContent=noms[st.commune]+' contre '+(noms[st.adversaire]||'ALL STAR CI')+' — sélection enregistrée.';
+    if(typeof window.__cttMenuOnChange==='function')window.__cttMenuOnChange(type,id,st);
+  };
+  Object.entries(noms).forEach(([id,nom])=>{const b=document.createElement('button');b.type='button';b.textContent=nom;b.dataset.adversaire=id;b.setAttribute('aria-pressed',String(id==='cocody'));adversaires.appendChild(b);lierAppui(b,()=>choisir('adversaire',id))});
+  communes.querySelectorAll('[data-commune]').forEach(b=>lierAppui(b,()=>{if(!b.disabled)choisir('commune',b.dataset.commune)}));
+  select.addEventListener('change',()=>choisir('adversaire',select.value));
+})();
+function initGame(){
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('aide').textContent="La 3D n'a pas pu se charger. Vérifie ta connexion puis recharge la page.";return}
+// Surface : les prochains terrains (bitume, sable...) s'ajouteront ici
+const SOL={nom:'Terre rouge',couleur:'#a8431f',frottement:0.62,rebond:0.58,irregulier:0.9,vitesse:7.6,accel:30,glisse:1.0,poussiere:0xd2794a};
+const SURFACES={
+ terre:{nom:'Terre rouge',couleur:'#a8431f',frottement:.62,rebond:.58,irregulier:.9,vitesse:7.6,accel:30,glisse:1,poussiere:0xd2794a,info:'Latérite poussiéreuse : rebonds légèrement irréguliers et traces de pas.'},
+ bitume:{nom:'Bitume',couleur:'#343536',frottement:.25,rebond:.82,irregulier:.08,vitesse:8.1,accel:34,glisse:.72,poussiere:0x777777,info:'Bitume : ballon qui roule vite, rebond ferme et appuis secs.'},
+ beton:{nom:'Béton',couleur:'#85827b',frottement:.32,rebond:.88,irregulier:.04,vitesse:7.9,accel:33,glisse:.78,poussiere:0xb8b4aa,info:'Béton : rebonds fermes, roulement régulier et contacts plus sonores.'},
+ sable:{nom:'Sable',couleur:'#c7a46d',frottement:1.18,rebond:.34,irregulier:.28,vitesse:6.1,accel:22,glisse:1.35,poussiere:0xe6cf9e,info:'Sable : déplacements ralentis, ballon freiné et projections de sable.'},
+ synthetique:{nom:'Gazon synthétique',couleur:'#347c43',frottement:.42,rebond:.68,irregulier:.03,vitesse:8.2,accel:34,glisse:.82,poussiere:0x4c9850,info:'Synthétique : roulement régulier, rebonds contrôlés et déplacements fluides.'}
+};
+let surfaceActive='terre';
+const L=20,l=13,BUT=3.5,HAUT=2.6,R=0.34;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){$('aide').textContent="Ce navigateur ne permet pas d'afficher la 3D.";return}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.info.autoReset=true;
+$('jeu').prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#f2b878');scene.fog=new THREE.Fog('#f2b878',55,110);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,200);
+scene.add(new THREE.HemisphereLight('#fff1d6','#7a3418',0.72));
+const sun=new THREE.DirectionalLight('#ffe2b0',0.55);sun.position.set(-10,20,12);scene.add(sun);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function mesh(g,c,x,y,z,p){const m=new THREE.Mesh(g,typeof c==='object'&&c.isMaterial?c:mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+// ---------- sol : texture latérite, lignes à la chaux, traces ----------
+const SW=1024,SH=768,MX=25,MZ=18.75;
+const toile=document.createElement('canvas');toile.width=SW;toile.height=SH;
+const g=toile.getContext('2d');
+const px=x=>(x+MX)/(2*MX)*SW,pz=z=>(z+MZ)/(2*MZ)*SH,u=SW/(2*MX);
+g.fillStyle=SOL.couleur;g.fillRect(0,0,SW,SH);
+for(let i=0;i<9000;i++){g.fillStyle=['#8e3517','#bd5429','#99401d','#c96a3b'][i%4];g.globalAlpha=rnd(.2,.6);const r=i<200?rnd(8,30):rnd(1,3);g.beginPath();g.arc(rnd(0,SW),rnd(0,SH),r,0,7);g.fill()}
+g.globalAlpha=.75;g.strokeStyle='#f6e3c8';g.lineWidth=4;g.setLineDash([26,3,9,2]);
+g.strokeRect(px(-L),pz(-l),2*L*u,2*l*u);
+g.beginPath();g.moveTo(px(0),pz(-l));g.lineTo(px(0),pz(l));g.stroke();
+g.beginPath();g.arc(px(0),pz(0),4*u,0,7);g.stroke();
+g.strokeRect(px(-L),pz(-6),6*u,12*u);g.strokeRect(px(L-6),pz(-6),6*u,12*u);
+g.setLineDash([]);g.globalAlpha=1;
+const texSol=new THREE.CanvasTexture(toile);texSol.anisotropy=4;
+function peindreSurface(type){
+  const cfg=SURFACES[type];g.globalAlpha=1;g.setLineDash([]);g.fillStyle=cfg.couleur;g.fillRect(0,0,SW,SH);
+  if(type==='terre'||type==='sable'){
+    const palette=type==='terre'?['#8e3517','#bd5429','#99401d','#c96a3b']:['#ad8957','#d7bb88','#b99b6a','#e0c895'];
+    for(let i=0;i<10500;i++){g.fillStyle=palette[i%palette.length];g.globalAlpha=rnd(.12,.42);const r=type==='terre'?(i<250?rnd(5,22):rnd(1,3)):rnd(1,4);g.beginPath();g.arc(rnd(0,SW),rnd(0,SH),r,0,7);g.fill()}
+  }else if(type==='bitume'||type==='beton'){
+    g.globalAlpha=.22;g.strokeStyle=type==='bitume'?'#aeb0b1':'#dedbd3';g.lineWidth=2;
+    for(let i=0;i<45;i++){g.beginPath();const x=rnd(0,SW),y=rnd(0,SH);g.moveTo(x,y);g.lineTo(x+rnd(-70,70),y+rnd(-40,40));g.stroke()}
+    if(type==='beton'){g.globalAlpha=.16;g.strokeStyle='#4b4a47';g.lineWidth=3;for(let x=0;x<SW;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,SH);g.stroke()}for(let y=0;y<SH;y+=128){g.beginPath();g.moveTo(0,y);g.lineTo(SW,y);g.stroke()}}
+  }else{
+    g.globalAlpha=.35;g.strokeStyle='#80b879';g.lineWidth=2;
+    for(let i=0;i<1800;i++){const x=rnd(0,SW),y=rnd(0,SH);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-2,2),y-rnd(2,8));g.stroke()}
+  }
+  g.globalAlpha=.8;g.strokeStyle=(type==='bitume'||type==='beton')?'#f4e7c8':'#f6e3c8';g.lineWidth=4;g.setLineDash([26,3,9,2]);
+  g.strokeRect(px(-L),pz(-l),2*L*u,2*l*u);g.beginPath();g.moveTo(px(0),pz(-l));g.lineTo(px(0),pz(l));g.stroke();g.beginPath();g.arc(px(0),pz(0),4*u,0,7);g.stroke();
+  g.strokeRect(px(-L),pz(-6),6*u,12*u);g.strokeRect(px(L-6),pz(-6),6*u,12*u);g.setLineDash([]);g.globalAlpha=1;texSol.needsUpdate=true;
+}
+function choisirSurface(type){surfaceActive=type;Object.assign(SOL,SURFACES[type]);peindreSurface(type);$('surfaceInfo').textContent=SOL.info;$('statusSurface')&&($('statusSurface').textContent=SOL.nom);}
+
+// ---------- identités visuelles des communes ----------
+const COMMUNES={
+ abobo:{nom:'Abobo',ciel:'#eeb578',sol:'#9c5935',info:'Ambiance populaire, marché de quartier, habitat dense et rues animées.',type:'marche',couleur:'#d77b32'},
+ yopougon:{nom:'Yopougon',ciel:'#e9ad72',sol:'#8d5739',info:'Grand quartier festif : maquis, enseignes colorées et ambiance musicale.',type:'maquis',couleur:'#d34c28'},
+ adjame:{nom:'Adjamé',ciel:'#e5b47e',sol:'#9a6846',info:'Pôle commercial : étals, auvents de marché et bâtiments serrés.',type:'marche',couleur:'#d8a13c'},
+ cocody:{nom:'Cocody',ciel:'#a9c8d0',sol:'#66845d',info:'Quartier résidentiel : villas, jardins, palmiers et bâtiments plus espacés.',type:'villa',couleur:'#e7d5a5'},
+ treichville:{nom:'Treichville',ciel:'#e6b38b',sol:'#92604a',info:'Ambiance urbaine et sportive, avec une silhouette de tribunes en arrière-plan.',type:'stade',couleur:'#d7a64b'},
+ portbouet:{nom:'Port-Bouët',ciel:'#9fcbd1',sol:'#b49a6c',info:'Ambiance littorale : sable, palmiers et repère côtier stylisé.',type:'littoral',couleur:'#e5d39a'},
+ marcory:{nom:'Marcory',ciel:'#b6c8c8',sol:'#77776c',info:'Quartier urbain mixte : immeubles, commerces et voies animées.',type:'immeubles',couleur:'#d18c56'},
+ koumassi:{nom:'Koumassi',ciel:'#d9b18a',sol:'#92704f',info:'Quartier populaire et actif : ateliers, petits commerces et habitat dense.',type:'ateliers',couleur:'#c8793f'},
+ plateau:{nom:'Plateau',ciel:'#a9c3d2',sol:'#777d7c',info:'Centre d’affaires : silhouettes de tours et architecture verticale.',type:'tours',couleur:'#8eabb7'},
+ attecoube:{nom:'Attécoubé',ciel:'#b5c5a0',sol:'#876c4d',info:'Relief de colline, végétation et maisons étagées.',type:'colline',couleur:'#6c965b'},
+ bingerville:{nom:'Bingerville',ciel:'#b8c9a4',sol:'#8e7958',info:'Ambiance plus calme et verdoyante, avec bâtiments bas et jardins.',type:'jardin',couleur:'#7b9b61'},
+ songon:{nom:'Songon',ciel:'#a9c9bd',sol:'#9b9168',info:'Paysage périphérique et lagunaire : végétation, palmiers et habitats espacés.',type:'lagune',couleur:'#6b9d8c'}
+};
+let communeActive=window.__cttMenuSelection?.commune||'abobo';
+let monChoix=null,pretInvite=false;
+let adversaireActive=window.__cttMenuSelection?.adversaire||'cocody';
+const CAPACITES={allstar:['Élite nationale','Collectif complet : vitesse, vision et précision supérieures'],abobo:['Poussée du quartier','Accélération temporaire'],yopougon:['Pressing populaire','Récupération plus agressive'],adjame:['Relance express','Passe plus rapide'],cocody:['Passe millimétrée','Précision des passes améliorée'],treichville:['Mur défensif','Résistance accrue aux tacles'],portbouet:['Vent du littoral','Vitesse de pointe améliorée'],marcory:['Frappe lourde','Tirs plus puissants'],koumassi:['Combativité','Accélération après récupération'],plateau:['Maîtrise technique','Contrôle du ballon amélioré'],attecoube:['Endurance des collines','Sprint prolongé'],bingerville:['Jeu collectif','Coéquipiers plus réactifs'],songon:['Éclair lagunaire','Démarrage très rapide']};
+const decoCommune=new THREE.Group();scene.add(decoCommune);
+let maillotsReady=false;
+function panneauTexte(txt,couleur){const c=document.createElement('canvas');c.width=512;c.height=128;const k=c.getContext('2d');k.fillStyle=couleur;k.fillRect(0,0,512,128);k.fillStyle='#fff7e8';k.font='bold 54px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt.toUpperCase(),256,65);return new THREE.CanvasTexture(c)}
+function decobox(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,decoCommune)}
+function palmier(x,z,scale=1){const trunk=mesh(new THREE.CylinderGeometry(.13*scale,.2*scale,3.8*scale,7),'#79502f',x,1.9*scale,z,decoCommune);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(new THREE.ConeGeometry(.22*scale,2.4*scale,5),'#327344',x+Math.cos(a)*.9*scale,3.55*scale,z+Math.sin(a)*.9*scale,decoCommune);leaf.rotation.z=Math.cos(a)*.9;leaf.rotation.x=Math.sin(a)*.9}}
+function batiment(x,z,w,h,d,c){decobox(w,h,d,c,x,h/2,z);decobox(w+.25,.22,d+.25,'#514b43',x,h+.1,z);}
+function choisirCommune(id){const cfg=COMMUNES[id]||COMMUNES.abobo;communeActive=id;decoCommune.traverse(o=>{if(o===decoCommune)return;o.geometry&&o.geometry.dispose();const m=o.material;if(m){m.map&&m.map.dispose();m.dispose()}});decoCommune.clear();scene.background=new THREE.Color(cfg.ciel);scene.fog.color.set(cfg.ciel);tour.material.color.set(cfg.sol);
+ // Repères visuels propres à chaque commune : décor stylisé, pas une reproduction géographique exacte.
+ if(cfg.type==='tours'){for(let i=0;i<5;i++)batiment(-17+i*8,-23,4.2,12+(i%3)*5,3,['#718c9c','#9eaaa9','#657c8c'][i%3]);}
+ else if(cfg.type==='stade'){for(let i=0;i<9;i++){const a=-Math.PI/2+i*Math.PI/8;const x=Math.cos(a)*22,z=-19+Math.sin(a)*2;batiment(x,z,3.5,4,2,'#b9a58b')}for(let i=0;i<5;i++)decobox(2,.35,1.1,'#d7a64b',-8+i*4,4.5,-21);}
+ else if(cfg.type==='villa'||cfg.type==='jardin'){for(let i=0;i<5;i++){batiment(-19+i*9,-21,5,3+(i%2),4,i%2?'#e7d8b8':'#c9d2c4');palmier(-20+i*9,-17,.8)} }
+ else if(cfg.type==='littoral'||cfg.type==='lagune'){for(let i=0;i<7;i++)palmier(-21+i*7,-20+(i%2)*2,.9);if(cfg.type==='littoral'){batiment(17,-23,1.2,8,1.2,'#eee1c8');mesh(new THREE.ConeGeometry(1,1.8,8),'#c84d37',17,8,-23,decoCommune)}else{for(let i=0;i<5;i++)batiment(-18+i*9,-22,4,2.5,3,'#b99b6d')}}
+ else if(cfg.type==='colline'){for(let i=0;i<7;i++){const x=-22+i*7;mesh(new THREE.SphereGeometry(5+(i%3),8,6),'#66845a',x,-1.2,-25,decoCommune);batiment(x,-18,3.5,2.8+(i%3),3,'#d1a47b')}}
+ else if(cfg.type==='immeubles'){for(let i=0;i<6;i++)batiment(-20+i*8,-22,4,7+(i%3)*3,3,'#b8b2a5')}
+ else if(cfg.type==='ateliers'){for(let i=0;i<6;i++){batiment(-20+i*8,-22,5,3,4,'#b98b61');decobox(5,.25,4,'#5b5147',-20+i*8,3.2,-22)}}
+ else {for(let i=0;i<7;i++){batiment(-21+i*7,-22,4.5,3+(i%3),3.5,i%2?'#d7b18b':'#c8a47a');if(cfg.type==='marche'){decobox(5,.18,4,'#d5a34b',-21+i*7,4.2,-22)}}}
+ const plaque=mesh(new THREE.PlaneGeometry(11,2.7),new THREE.MeshBasicMaterial({map:panneauTexte(cfg.nom,cfg.couleur)}),0,5.2,-25,decoCommune);plaque.rotation.y=0;
+ $('communeInfo').textContent=cfg.nom+' : '+cfg.info;$('sA').textContent=cfg.nom.toUpperCase();if(maillotsReady)appliquerMaillots();if(typeof actualiserIdentites==='function')actualiserIdentites();
+}
+
+
+function construireTactique(){
+ for(let t=0;t<2;t++){
+  const id=t?'rolesB':'rolesA',sel=$(id);sel.innerHTML='';
+  for(let i=0;i<4;i++){const lab=document.createElement('label');lab.textContent=`Joueur ${i+1} — rôle `;const q=document.createElement('select');q.innerHTML='<option>Défenseur</option><option>Milieu</option><option>Attaquant</option>';q.value=roleChoisi[t][i];q.addEventListener('change',()=>{roleChoisi[t][i]=q.value;appliquerTactique()});const lane=document.createElement('select');lane.innerHTML='<option>Gauche</option><option>Centre</option><option>Droite</option>';lane.value=couloirChoisi[t][i];lane.setAttribute('aria-label',`Couloir du joueur ${i+1}`);lane.addEventListener('change',()=>{couloirChoisi[t][i]=lane.value;appliquerTactique()});lab.append(q,lane);sel.append(lab)}
+  const f=$(t?'formationB':'formationA');f.value=formationChoisie[t];f.onchange=()=>{formationChoisie[t]=f.value;roleChoisi[t]=FORMATIONS[f.value].slice();construireTactique();appliquerTactique()};
+ }
+ actualiserApercu();
+}
+function actualiserApercu(){const r=roleChoisi[0];$('prevD').textContent=r.filter(x=>x==='Défenseur').length;$('prevM').textContent=r.filter(x=>x==='Milieu').length;$('prevA').textContent=r.filter(x=>x==='Attaquant').length}
+function appliquerTactique(){for(let t=0;t<2;t++){for(let i=0;i<4;i++){const j=joueurs[t*5+i+1],role=roleChoisi[t][i],pos=ROLE_POS[role];j.roleName=role;j.role=[pos[0],couloirChoisi[t][i]==='Gauche'?-7:couloirChoisi[t][i]==='Droite'?7:0];}}actualiserApercu()}
+function actualiserIdentites(){
+ const a=KITS[communeActive],b={...KITS[adversaireActive]};if(adversaireActive===communeActive)b.nom+=' 2';
+ $('sA').textContent=a.nom;$('sB').textContent=b.nom;
+ const ca=CAPACITES[communeActive],cb=CAPACITES[adversaireActive];
+ $('identites').textContent=`${a.nom} — ${ca[0]} : ${ca[1]}. | ${b.nom} — ${cb[0]} : ${cb[1]}.`;
+ if(maillotsReady)appliquerMaillots();
+}
+const selAdversaire=$('adversaire');
+const optionAllStar=document.createElement('option');optionAllStar.value='allstar';optionAllStar.textContent='⭐ ALL STAR CI (finale ZÉBIÉ)';optionAllStar.hidden=true;selAdversaire.append(optionAllStar);
+Object.entries(COMMUNES).forEach(([id,c])=>{const o=document.createElement('option');o.value=id;o.textContent=c.nom;selAdversaire.append(o)});
+selAdversaire.value=adversaireActive;
+const adversairesUI=$('adversaires');
+function actualiserBoutonsAdversaires(){adversairesUI.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adversaire===adversaireActive)));}
+selAdversaire.addEventListener('change',()=>{if(selAdversaire.disabled)return;adversaireActive=selAdversaire.value;if(adversaireActive===communeActive){adversaireActive=Object.keys(COMMUNES).find(x=>x!==communeActive);selAdversaire.value=adversaireActive;}actualiserBoutonsAdversaires();actualiserIdentites();sonSelection(adversaireActive)});
+// Le même gestionnaire natif tactile/clic sert avant et après le chargement 3D.
+window.__cttMenuOnChange=(type,id,st)=>{
+ if(type==='commune'){
+   if(netRole==='guest'&&netReady){monChoix=id;netConn.send({type:'choix',commune:id});majSalon();sonSelection(id);return;}
+   choisirCommune(id);
+   if(adversaireActive===communeActive){adversaireActive=Object.keys(COMMUNES).find(x=>x!==communeActive)||'cocody';}
+ }else{
+   if(selAdversaire.disabled)return;
+   adversaireActive=id;
+ }
+ selAdversaire.value=adversaireActive;actualiserBoutonsAdversaires();actualiserIdentites();sonSelection(type==='commune'?communeActive:adversaireActive);
+ if(netReady)diffuserSalon();
+};
+actualiserBoutonsAdversaires();
+
+const sol=mesh(new THREE.PlaneGeometry(2*MX,2*MZ),new THREE.MeshLambertMaterial({map:texSol}),0,0,0);sol.rotation.x=-Math.PI/2;
+const tour=mesh(new THREE.PlaneGeometry(200,200),'#8f4a2a',0,-.02,0);tour.rotation.x=-Math.PI/2;peindreSurface('terre');
+// L'identité de la commune est appliquée après l'initialisation de KITS.
+let traceSale=0;
+function trace(x,z,a,glisse){g.save();g.translate(px(x),pz(z));g.rotate(a);g.fillStyle='rgba(70,22,8,.28)';
+  if(glisse)g.fillRect(-9,-5,18,10);else{g.beginPath();g.ellipse(0,rnd(-4,4),4,2.2,0,0,7);g.fill()}g.restore();traceSale=1}
+
+// ---------- buts ----------
+function filet(s){const c=mat('#f4efe4');
+  for(const z of[-BUT,BUT])mesh(new THREE.CylinderGeometry(.12,.12,HAUT,8),c,s*L,HAUT/2,z);
+  const t=mesh(new THREE.CylinderGeometry(.12,.12,2*BUT,8),c,s*L,HAUT,0);t.rotation.x=Math.PI/2;
+  const pts=[];const d=s*(L+1.8);
+  for(let z=-BUT;z<=BUT+.01;z+=.5)pts.push(s*L,HAUT,z,d,HAUT*.8,z,d,HAUT*.8,z,d,0,z);
+  for(let y=0;y<=HAUT*.8;y+=.4)pts.push(d,y,-BUT,d,y,BUT);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  scene.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:'#ddd',transparent:true,opacity:.6})));
+}
+filet(-1);filet(1);
+
+// ---------- quartier : bordure de pneus, maisons, kiosques, arbres, supporters ----------
+for(let x=-L-1;x<=L+1;x+=1.6)for(const z of[-l-.9,l+.9]){const t=mesh(new THREE.TorusGeometry(.36,.17,6,10),'#1d1a19',x,.17,z);t.rotation.x=Math.PI/2}
+const teintes=['#e8d3a2','#7fb8b0','#e99a62','#d9d4c7','#c9746a','#9fbf7a'];
+function maison(x,z,w,h,face){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=face;scene.add(p);
+  box(w,h,3,teintes[Math.floor(rnd(0,6))],0,h/2,0,p);
+  box(w+.5,.18,3.6,Math.random()<.5?'#8d8f93':'#8a4a2c',0,h+.1,.1,p);
+  for(let i=-w/2+1;i<w/2-.5;i+=1.7){box(.7,.8,.08,'#3b2a24',i,h*.65,1.53,p)}
+  box(.9,1.6,.08,'#5a3826',rnd(-1,1),.8,1.54,p)}
+for(let x=-24;x<=24;x+=6.4){maison(x+rnd(-.5,.5),-20.5,rnd(4.4,5.8),rnd(3,6),0)}
+for(let z=-13;z<=14;z+=6.6){maison(-27,z,5.2,rnd(2.8,5),Math.PI/2);maison(27,z,5.2,rnd(2.8,5),-Math.PI/2)}
+function enseigne(txt,fond,x,z){const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');
+  k.fillStyle=fond;k.fillRect(0,0,256,64);k.fillStyle='#fff3df';k.font='bold 34px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,128,34);
+  box(3.6,1.6,1.4,fond,x,.8,z);box(4.2,.15,2.2,'#8d8f93',x,2.5,z+.2);
+  mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),x,1.95,z+.95)}
+enseigne('MAQUIS','#0f6b45',-13,-17.6);enseigne('GARBA','#a3271c',3,-17.6);enseigne('CABINE','#c46a0c',15,-17.6);
+for(const[x,z]of[[-23,-16],[-5,-18],[10,-18],[23,-16],[-23,15],[23,15]]){mesh(new THREE.CylinderGeometry(.2,.3,3,6),'#5b3a22',x,1.5,z);mesh(new THREE.IcosahedronGeometry(1.7,0),'#2f7a3c',x,3.8,z)}
+const foule=[];
+function fan(x,z){const p=new THREE.Group();p.position.set(x,0,z);scene.add(p);
+  const c=x<0?(Math.random()<.75?'#ffc52e':'#f4efe4'):(Math.random()<.75?'#12945a':'#f4efe4');
+  box(.5,.8,.3,c,0,.85,0,p);box(.4,.45,.25,'#2b2a33',0,.22,0,p);mesh(new THREE.SphereGeometry(.22,8,6),['#4a2c1d','#6b3f27','#35201a'][Math.floor(rnd(0,3))],0,1.47,0,p);
+  foule.push({p,ph:rnd(0,7)})}
+for(let x=-19;x<=19;x+=.9){if(Math.random()<.85)fan(x,-l-2.3+rnd(-.2,.2));if(Math.random()<.6)fan(x+.4,-l-3.3)}
+const drapeaux=[];
+for(const x of[-17,-9,9,17]){box(.08,3.4,.08,'#ddd',x,1.7,-l-2.8);drapeaux.push(box(1.5,.85,.04,x<0?'#ffc52e':'#12945a',x+.8,2.95,-l-2.8))}
+
+// ---------- ballon et poussière ----------
+const bm=document.createElement('canvas');bm.width=128;bm.height=64;{const k=bm.getContext('2d');k.fillStyle='#f7f1e3';k.fillRect(0,0,128,64);k.fillStyle='#222';for(let i=0;i<10;i++){k.beginPath();k.arc(i*26%128+6,(i%3)*22+10,7,0,7);k.fill()}}
+const balle=mesh(new THREE.SphereGeometry(R,16,12),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bm)}),0,R,0);
+const ombreG=new THREE.CircleGeometry(.4,14),ombreM=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false});
+function ombre(){const o=mesh(ombreG,ombreM,0,.02,0);o.rotation.x=-Math.PI/2;return o}
+const ob=ombre();
+const bal={x:0,y:R,z:0,vx:0,vy:0,vz:0,porteur:null,dernier:null};
+const grains=[],gGeo=new THREE.SphereGeometry(.13,5,4);
+for(let i=0;i<70;i++){const m=new THREE.Mesh(gGeo,new THREE.MeshBasicMaterial({color:SOL.poussiere,transparent:true,opacity:0,depthWrite:false}));scene.add(m);grains.push({m,v:0})}
+let gi=0;
+function poussiere(x,z,n){if(surfaceActive==='bitume'||surfaceActive==='beton')n=Math.max(1,Math.floor(n*.18));if(surfaceActive==='synthetique')n=Math.max(1,Math.floor(n*.35));for(let i=0;i<n;i++){const q=grains[gi++%grains.length];q.m.position.set(x+rnd(-.3,.3),rnd(.05,.3),z+rnd(-.3,.3));q.v=1}}
+
+// ---------- joueurs ----------
+function numero(n,fond,txt){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle=fond;k.fillRect(0,0,64,64);k.fillStyle=txt;k.font='bold 42px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(n,32,35);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})}
+const ROLES=[[-18.5,0],[-11,0],[-4,-7],[-4,7],[5,0]];
+const FORMATIONS={121:['Défenseur','Milieu','Milieu','Attaquant'],112:['Défenseur','Attaquant','Attaquant','Milieu'],103:['Attaquant','Attaquant','Attaquant','Défenseur']};
+const ROLE_POS={Défenseur:[-12,0],Milieu:[-2,0],Attaquant:[8,0]};
+const roleChoisi=[['Défenseur','Milieu','Milieu','Attaquant'],['Défenseur','Milieu','Milieu','Attaquant']];
+const couloirChoisi=[['Gauche','Droite','Gauche','Droite'],['Gauche','Droite','Gauche','Droite']];
+let formationChoisie=['121','121'];
+const joueurs=[];
+// Effectif ALL STAR CI : cinq profils distincts, utilisés par l'IA et visibles dans le maillot.
+const ALLSTAR_ROSTER=[
+ {name:'LE MUR',role:'Gardien',speed:0.98,vision:1.04,defense:1.16,finish:0.82},
+ {name:'SENTINELLE',role:'Défenseur',speed:1.02,vision:1.00,defense:1.15,finish:0.88},
+ {name:'MÉTRONOME',role:'Milieu',speed:1.04,vision:1.15,defense:1.02,finish:1.02},
+ {name:'ÉLECTRON',role:'Ailier',speed:1.10,vision:1.05,defense:0.94,finish:1.08},
+ {name:'FINISSEUR',role:'Attaquant',speed:1.06,vision:1.08,defense:0.90,finish:1.16}
+];
+const KITS={
+ allstar:{nom:'ALL STAR CI',base:'#f6c445',second:'#087b4b',short:'#e94b35',motif:'diagonale'},
+ abobo:{nom:'ABOBO',base:'#f4bd18',second:'#202020',short:'#202020',motif:'bandes'},
+ yopougon:{nom:'YOPOUGON',base:'#e52d35',second:'#f5f0df',short:'#f5f0df',motif:'bande'},
+ adjame:{nom:'ADJAMÉ',base:'#174f9b',second:'#f5f0df',short:'#f5f0df',motif:'barre'},
+ cocody:{nom:'COCODY',base:'#087b4b',second:'#f5f0df',short:'#f5f0df',motif:'bandes'},
+ treichville:{nom:'TREICHVILLE',base:'#f0eee5',second:'#167a49',short:'#167a49',motif:'bande'},
+ portbouet:{nom:'PORT-BOUËT',base:'#087c91',second:'#f4d34e',short:'#f4d34e',motif:'diagonale'},
+ marcory:{nom:'MARCORY',base:'#713b91',second:'#f5c64c',short:'#211b31',motif:'bandes'},
+ koumassi:{nom:'KOUMASSI',base:'#d66a20',second:'#202020',short:'#202020',motif:'barre'},
+ plateau:{nom:'PLATEAU',base:'#343b48',second:'#d5b66b',short:'#d5b66b',motif:'bande'},
+ attecoube:{nom:'ATTÉCOUBÉ',base:'#26734c',second:'#e5d7ae',short:'#e5d7ae',motif:'diagonale'},
+ bingerville:{nom:'BINGERVILLE',base:'#e8e2c9',second:'#27754a',short:'#27754a',motif:'bandes'},
+ songon:{nom:'SONGON',base:'#397c9b',second:'#f2eee0',short:'#f2eee0',motif:'diagonale'}
+};
+// Initialisation déplacée ici : choisirCommune appelle actualiserIdentites(),
+// qui dépend de KITS. L'appel prématuré provoquait une erreur TDZ et bloquait tous les clics.
+choisirCommune(communeActive);
+function textureMaillot(kit,num){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle=kit.base;x.fillRect(0,0,256,256);x.fillStyle=kit.second;
+ if(kit.motif==='bandes'){for(let a=0;a<256;a+=58)x.fillRect(a,0,24,256)}
+ if(kit.motif==='bande')x.fillRect(0,92,256,54);
+ if(kit.motif==='barre'){x.fillRect(0,0,256,30);x.fillRect(0,226,256,30)}
+ if(kit.motif==='diagonale'){x.save();x.translate(128,128);x.rotate(-.55);x.fillRect(-28,-190,56,380);x.restore()}
+ x.fillStyle=kit.second;x.font='bold 92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle=kit.base;x.strokeText(String(num),128,139);x.fillText(String(num),128,139);x.fillStyle='#ffffffcc';x.font='bold 18px sans-serif';x.fillText(kit.nom,128,34);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex}
+function appliquerMaillots(){for(const j of joueurs){const kit=KITS[j.t===0?communeActive:adversaireActive];const double=j.t===1&&adversaireActive===communeActive,clair=['treichville','bingerville'].includes(adversaireActive),alt=clair?'#26262e':'#f7f7f7';const base=j.gk?(j.t===0?'#d64b2f':'#2856b7'):double?alt:kit.base;const second=j.gk?'#f5eee0':double?kit.base:kit.second;const tex=textureMaillot({...kit,base,second},[1,4,8,7,10][j.i]);j.torse.material[1].map&&j.torse.material[1].map.dispose();j.torse.material[1].map=tex;j.torse.material[1].needsUpdate=true;j.torse.material.forEach((m,k)=>{if(k!==1)m.color.set(base)});j.bras.forEach(m=>m.material.color.set(base));j.shortMeshes.forEach(m=>m.material.color.set(j.gk?'#f5eee0':double?alt:kit.short));if(j.t===1&&adversaireActive==='allstar'){j.p.scale.set(1+(j.i===0?.025:.015),1+(j.i===0?.025:.015),1+(j.i===0?.025:.015));}else j.p.scale.set(1,1,1);}}
+for(let t=0;t<2;t++)ROLES.forEach((r,i)=>{
+  const gk=i===0,kit=KITS[t===0?communeActive:adversaireActive],maillot=gk?(t?'#2b55c8':'#e2452b'):kit.base,short=t?'#f4efe4':kit.short;
+  const p=new THREE.Group(),corps=new THREE.Group();p.add(corps);scene.add(p);
+  // le joueur regarde vers +x local ; la face -x du torse porte le numéro
+  const faces=[0,1,2,3,4,5].map(f=>f===1?new THREE.MeshLambertMaterial({map:textureMaillot({...kit,base:maillot,second:gk?'#fff':kit.second},[1,4,8,7,10][i])}):mat(maillot));
+  const torse=mesh(new THREE.BoxGeometry(.45,.75,.7),mat(maillot),0,1.15,0,corps);torse.material=faces;
+  const peau=['#4a2c1d','#6b3f27','#35201a','#7a4a2e'][(i+t)%4];
+  mesh(new THREE.SphereGeometry(.27,10,8),peau,0,1.82,0,corps);
+  mesh(new THREE.SphereGeometry(.28,10,8,0,7,0,1.3),'#14100e',-.03,1.86,0,corps);
+  const shortMeshes=[];const jambes=[-.2,.2].map(z=>{const j=new THREE.Group();j.position.set(0,.8,z);corps.add(j);shortMeshes.push(box(.26,.35,.28,short,0,-.15,0,j));box(.19,.45,.2,peau,0,-.52,0,j);box(.36,.14,.22,'#111',.07,-.73,0,j);return j});
+  const bras=[];for(const z of[-.45,.45])bras.push(box(.16,.62,.16,maillot,0,1.15,z,corps));
+  joueurs.push({t,i,gk,p,corps,jambes,o:ombre(),torse,bras,shortMeshes,x:0,z:0,vx:0,vz:0,dx:t?-1:1,dz:0,role:r,roleName:gk?'Gardien':roleChoisi[t][i-1],allStar:t===1?ALLSTAR_ROSTER[i]:null,pas:0,tacle:0,sonne:0,cd:0,tenu:0});
+});
+maillotsReady=true;appliquerMaillots();actualiserIdentites();construireTactique();
+const anneau=mesh(new THREE.RingGeometry(.6,.82,24),new THREE.MeshBasicMaterial({color:'#fff',side:THREE.DoubleSide}),0,.04,0);anneau.rotation.x=-Math.PI/2;
+
+// ---------- son (synthétisé) ----------
+let ac=null,son=true,foulG=null;
+function audio(){if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=500;foulG=ac.createGain();foulG.gain.value=0;s.connect(f);f.connect(foulG);foulG.connect(ac.destination);s.start()}
+function bip(f,d,v,type,fin){if(!ac||!son)return;const o=ac.createOscillator(),k=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(fin||f,n+d);k.gain.setValueAtTime(v,n);k.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(k);k.connect(ac.destination);o.start(n);o.stop(n+d)}
+const tam=f=>bip(150,.12,f,'triangle',55);
+// Une signature musicale originale et distincte pour chacune des 12 communes.
+const THEMES={abobo:[392,523,587,784],yopougon:[330,392,494,659],adjame:[440,554,659,880],cocody:[523,659,784,988],treichville:[349,440,523,698],portbouet:[392,494,587,740],marcory:[294,370,440,587],koumassi:[330,415,494,622],plateau:[587,698,880,1047],attecoube:[262,349,440,523],bingerville:[440,523,659,784],songon:[370,466,554,740]};
+function melodieEquipe(id,fort=false){if(!ac||!son)return;const notes=THEMES[id]||THEMES.abobo,t=ac.currentTime;notes.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),st=t+i*.14;o.type=i%2?'triangle':'sine';o.frequency.setValueAtTime(hz,st);g.gain.setValueAtTime(.0001,st);g.gain.linearRampToValueAtTime(fort?.12:.075,st+.025);g.gain.exponentialRampToValueAtTime(.0001,st+.32);o.connect(g);g.connect(ac.destination);o.start(st);o.stop(st+.34)})}
+function supporters(){if(!ac||!son)return;const now=ac.currentTime,len=Math.floor(ac.sampleRate*1.65),buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++){const fade=Math.min(1,i/(ac.sampleRate*.12),(len-i)/(ac.sampleRate*.35));data[i]=(Math.random()*2-1)*Math.max(0,fade)}
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=1050;filter.Q.value=.55;gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.34,now+.22);gain.gain.exponentialRampToValueAtTime(.001,now+1.6);src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start(now);src.stop(now+1.7);
+ [0,.16,.32,.5,.72].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),st=now+d;o.type='sawtooth';o.frequency.setValueAtTime(170+i*24,st);o.frequency.exponentialRampToValueAtTime(260+i*30,st+.22);g.gain.setValueAtTime(.001,st);g.gain.linearRampToValueAtTime(.045,st+.06);g.gain.exponentialRampToValueAtTime(.001,st+.48);o.connect(g);g.connect(ac.destination);o.start(st);o.stop(st+.5)})}
+function sonSelection(id){audio();if(!son||!ac)return;melodieEquipe(id,false);const patterns={abobo:[0,.18,.36,.72],yopougon:[0,.14,.42,.56],adjame:[0,.3,.45,.9],cocody:[0,.24,.48,.72],treichville:[0,.16,.32,.64],portbouet:[0,.28,.56,.84],marcory:[0,.12,.24,.6],koumassi:[0,.2,.4,.5],plateau:[0,.32,.64,.96],attecoube:[0,.25,.5,.75],bingerville:[0,.18,.54,.72],songon:[0,.22,.44,.88]};const base=patterns[id]||patterns.abobo;const t=ac.currentTime+.05;base.forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),st=t+d;o.type=['triangle','sawtooth','square','sine'][i%4];o.frequency.setValueAtTime(95+(i*37)+(id.length*11),st);g.gain.setValueAtTime(.001,st);g.gain.linearRampToValueAtTime(.055,st+.025);g.gain.exponentialRampToValueAtTime(.001,st+.13);o.connect(g);g.connect(ac.destination);o.start(st);o.stop(st+.14)})}
+
+// ---------- état du match ----------
+const M={etat:'menu',temps:180,duree:180,score:[0,0],niv:.92,attente:0,engage:0,horloge:0,com:0,bruit:0,pause:false,auto:false};
+// Progression ZÉBIÉ : sauvegarde locale, sans dépendance au réseau.
+const ZEBIE_KEY='cam-tchin-tchin-zebie-v1';
+const ZEBIE_LEVELS=[.10,.18,.25,.32,.40,.48,.55,.63,.70,.78,.88,.95];
+let zebie={home:'abobo',stage:0,wins:0,losses:0,attempts:0,allStarAttempts:0,allStarWins:0,allStarDraws:0,allStarGoalsFor:0,allStarGoalsAgainst:0,completed:false};
+let zebieActive=false,zebieStageAtKickoff=-1;
+try{const saved=JSON.parse(localStorage.getItem(ZEBIE_KEY)||'null');if(saved&&typeof saved==='object'){zebie={...zebie,...saved};zebie.home=COMMUNES[zebie.home]?zebie.home:'abobo';zebie.stage=Math.max(0,Math.min(11,Number.isFinite(+zebie.stage)?Math.floor(+zebie.stage):0));for(const k of ['wins','losses','attempts','allStarAttempts','allStarWins','allStarDraws','allStarGoalsFor','allStarGoalsAgainst'])zebie[k]=Math.max(0,Number.isFinite(+zebie[k])?Math.floor(+zebie[k]):0);zebie.completed=!!zebie.completed;}}catch(_){ }
+const zebieCommunes=Object.keys(COMMUNES);
+function sauvegarderZebie(){try{localStorage.setItem(ZEBIE_KEY,JSON.stringify(zebie));}catch(_){}}
+const PROFIL_KEY='cam-tchin-tchin-profil-v1';
+let profil={pseudo:'Joueur',matchs:0,victoires:0,nuls:0,defaites:0,butsPour:0,butsContre:0,ballSkin:'classic'};
+let palmares={};
+try{const saved=JSON.parse(localStorage.getItem(PROFIL_KEY)||'null');if(saved&&typeof saved==='object'){profil={...profil,...(saved.profil||{})};profil.pseudo=String(profil.pseudo||'Joueur').slice(0,20);for(const k of ['matchs','victoires','nuls','defaites','butsPour','butsContre'])profil[k]=Math.max(0,Number.isFinite(+profil[k])?Math.floor(+profil[k]):0);palmares=saved.palmares&&typeof saved.palmares==='object'?saved.palmares:{}}}catch(_){ }
+function sauvegarderProfil(){try{localStorage.setItem(PROFIL_KEY,JSON.stringify({profil,palmares}));}catch(_){}}
+// Synchronisation cloud optionnelle : aucune donnée personnelle hormis le pseudo choisi.
+let cttCloud=null,cttCloudUser=null;
+function statutCloud(message){const el=$('statutClassementGlobal');if(el)el.textContent=message;}
+async function synchroniserProfilCloud(){
+ if(!cttCloud||!cttCloudUser)return;
+ const row={id:cttCloudUser.id,pseudo:profil.pseudo,matchs:profil.matchs,victoires:profil.victoires,nuls:profil.nuls,defaites:profil.defaites,buts_pour:profil.butsPour,buts_contre:profil.butsContre,updated_at:new Date().toISOString()};
+ const {error}=await cttCloud.from('player_profiles').upsert(row,{onConflict:'id'});
+ if(error)throw error;
+}
+async function chargerClassementCloud(){
+ if(!cttCloud)return;
+ const {data,error}=await cttCloud.from('player_profiles').select('pseudo,matchs,victoires,nuls,defaites,buts_pour').order('victoires',{ascending:false}).order('buts_pour',{ascending:false}).limit(10);
+ if(error)throw error;
+ const ol=$('classementGlobal');if(!ol)return;ol.innerHTML='';
+ if(!data||!data.length){const li=document.createElement('li');li.textContent='Aucun résultat cloud pour le moment.';ol.append(li);return;}
+ data.forEach((p,i)=>{const li=document.createElement('li');li.textContent=`${p.pseudo||'Joueur'} — ${p.victoires||0} V · ${p.matchs||0} matchs · ${p.buts_pour||0} buts`;ol.append(li)});
+}
+async function initialiserCloud(){
+ const cfg=window.CTT_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey){statutCloud('Base cloud non configurée : sauvegarde locale active.');return;}
+ if(!window.supabase||!window.supabase.createClient){statutCloud('Connexion cloud impossible : bibliothèque distante indisponible.');return;}
+ try{
+  cttCloud=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let {data,error}=await cttCloud.auth.getSession();if(error)throw error;
+  if(!data.session){const r=await cttCloud.auth.signInAnonymously();if(r.error)throw r.error;data={session:r.data.session};}
+  cttCloudUser=data.session.user;
+  await synchroniserProfilCloud();await chargerClassementCloud();
+  statutCloud('☁️ Sauvegarde cloud connectée. Classement communautaire indicatif (résultats non arbitrés par serveur).');
+ }catch(e){console.warn('Supabase:',e);statutCloud('Cloud non disponible : tes résultats restent sauvegardés sur cet appareil. Vérifie la configuration Supabase.');}
+}
+async function envoyerMatchCloud(a,b){
+ if(!cttCloud||!cttCloudUser)return;
+ try{
+  const {error}=await cttCloud.from('match_results').insert({player_id:cttCloudUser.id,team_id:communeActive,opponent_id:adversaireActive,score_for:a,score_against:b,mode:'solo'});
+  if(error)throw error;
+  await synchroniserProfilCloud();await chargerClassementCloud();
+ }catch(e){console.warn('Enregistrement cloud:',e);statutCloud('Match conservé localement ; synchronisation cloud à réessayer.');}
+}
+const BALL_SKINS={classic:{color:'#ffffff',wins:0},gold:{color:'#ffc52e',wins:3},orange:{color:'#ed7b24',wins:5},lagoon:{color:'#26a69a',wins:10}};
+function nomEquipe(id){return id==='allstar'?'ALL STAR CI':(COMMUNES[id]?.nom||String(id||'Équipe').toUpperCase())}
+function actualiserCosmetiques(){const select=$('ballSkin');if(!select)return;for(const option of select.options){const skin=BALL_SKINS[option.value];option.disabled=profil.victoires<skin.wins;}if(!BALL_SKINS[profil.ballSkin]||profil.victoires<BALL_SKINS[profil.ballSkin].wins)profil.ballSkin='classic';select.value=profil.ballSkin;balle.material.color.set(BALL_SKINS[profil.ballSkin].color)}
+
+function afficherProfil(){const input=$('pseudoJoueur');if(input&&input.value!==profil.pseudo)input.value=profil.pseudo;const taux=profil.matchs?Math.round(profil.victoires/profil.matchs*100):0;$('profilStats').textContent=`${profil.pseudo} · ${profil.matchs} match(s) · ${profil.victoires} V / ${profil.nuls} N / ${profil.defaites} D · ${taux}% de victoires · ${profil.butsPour} buts marqués`;
+ const classement=Object.entries(palmares).map(([id,v])=>({id,...v})).sort((a,b)=>(b.points-a.points)||(b.victoires-a.victoires)||((b.butsPour-b.butsContre)-(a.butsPour-a.butsContre))).slice(0,5);const ol=$('classementCommunes');ol.innerHTML='';if(!classement.length){const li=document.createElement('li');li.textContent='Aucun résultat enregistré. Joue un match solo pour lancer le classement.';ol.appendChild(li);return}for(const [i,v] of classement.entries()){const li=document.createElement('li');li.textContent=`${nomEquipe(v.id)} — ${v.points} pts · ${v.victoires} V · ${v.matchs} matchs`;ol.appendChild(li)}}
+function exporterStatistiques(){
+ const payload={schema:'cam-tchin-tchin-stats',version:1,exportedAt:new Date().toISOString(),profile:{pseudo:profil.pseudo,matchs:profil.matchs,victoires:profil.victoires,nuls:profil.nuls,defaites:profil.defaites,butsPour:profil.butsPour,butsContre:profil.butsContre},communes:palmares,zebie:{stage:zebie.stage,wins:zebie.wins,losses:zebie.losses,attempts:zebie.attempts,allStarAttempts:zebie.allStarAttempts,allStarWins:zebie.allStarWins,allStarDraws:zebie.allStarDraws,allStarGoalsFor:zebie.allStarGoalsFor,allStarGoalsAgainst:zebie.allStarGoalsAgainst}};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cam-tchin-tchin-statistiques.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function enregistrerMatchLocal(a,b){if(netRole!=='none'||modeLocal)return;profil.matchs++;profil.butsPour+=a;profil.butsContre+=b;if(a>b)profil.victoires++;else if(a===b)profil.nuls++;else profil.defaites++;for(const [id,pour,contre] of [[communeActive,a,b],[adversaireActive,b,a]]){const v=palmares[id]||(palmares[id]={matchs:0,victoires:0,nuls:0,defaites:0,butsPour:0,butsContre:0,points:0});v.matchs++;v.butsPour+=pour;v.butsContre+=contre;if(pour>contre){v.victoires++;v.points+=3}else if(pour===contre){v.nuls++;v.points++}else v.defaites++;}sauvegarderProfil();afficherProfil();actualiserCosmetiques();envoyerMatchCloud(a,b)}
+const TOURNOI_KEY='cam-tchin-tchin-coupe-v1';let tournoi={active:false,home:'abobo',opponents:[],phase:0,finalist:'',wins:0,played:0,champion:false};let tournoiActif=false;
+try{const saved=JSON.parse(localStorage.getItem(TOURNOI_KEY)||'null');if(saved&&typeof saved==='object')tournoi={...tournoi,...saved}}catch(_){ }
+function sauvegarderTournoi(){try{localStorage.setItem(TOURNOI_KEY,JSON.stringify(tournoi))}catch(_){}}
+function afficherTournoi(){const e=$('tournoiEtat');if(!e)return;if(!tournoi.active){e.textContent=tournoi.played?`Dernière coupe : ${tournoi.champion?'🏆 champion !':'éliminé'} · ${tournoi.wins} victoire(s).`:'Aucun tournoi en cours.'}else{e.textContent=`${tournoi.phase===0?'DEMI-FINALE':'FINALE'} · ${COMMUNES[tournoi.home]?.nom||tournoi.home} contre ${COMMUNES[tournoi.phase===0?tournoi.opponents[0]:tournoi.finalist]?.nom||'adversaire'} · ${tournoi.wins} victoire(s)`}$('bTournoi').textContent=tournoi.active?'CONTINUER LA COUPE':tournoi.played?'REJOUER LA COUPE':'LANCER LA COUPE'}
+function activerTournoi(){if(netReady||netRole==='guest'){statutReseau('La Coupe des quartiers se joue en solo. Quitte le salon pour continuer.');return}if($('modeMulti').value!=='solo')$('modeMulti').value='solo';zebieActive=false;zebieStageAtKickoff=-1;if(tournoi.active){tournoiActif=true;communeActive=tournoi.home;choisirCommune(tournoi.home);adversaireActive=tournoi.phase===0?tournoi.opponents[0]:tournoi.finalist;}else{const pool=zebieCommunes.filter(id=>id!==communeActive).sort(()=>Math.random()-.5);tournoi={active:true,home:communeActive,opponents:pool.slice(0,3),phase:0,finalist:'',wins:0,played:0,champion:false};tournoiActif=true;adversaireActive=tournoi.opponents[0];}document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=true);$('adversaire').disabled=true;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=true);$('adversaire').value=adversaireActive;M.niv=.92;actualiserIdentites();sauvegarderTournoi();afficherTournoi();$('aide').textContent='Coupe des quartiers : gagne la demi-finale pour atteindre la finale.'}
+function resultatTournoi(a,b){if(!tournoiActif||netRole!=='none'||modeLocal)return;tournoi.played++;if(a>b){tournoi.wins++;if(tournoi.phase===0){tournoi.phase=1;const candidats=tournoi.opponents.slice(1);tournoi.finalist=candidats[Math.floor(Math.random()*candidats.length)];$('aide').textContent=`Demi-finale gagnée ! La finale sera contre ${COMMUNES[tournoi.finalist].nom}.`}else{tournoi.active=false;tournoi.champion=true;tournoiActif=false;$('aide').textContent='🏆 CHAMPION DE LA COUPE DES QUARTIERS !';document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=false);$('adversaire').disabled=false;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=false);}}else{tournoi.active=false;tournoi.champion=false;tournoiActif=false;$('aide').textContent='Éliminé de la Coupe des quartiers. Tu peux relancer une nouvelle coupe.';document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=false);$('adversaire').disabled=false;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=false);}sauvegarderTournoi();afficherTournoi()}
+
+
+function adversaireZebie(stage){const autres=zebieCommunes.filter(id=>id!==zebie.home);return stage>=11?'allstar':autres[stage]||autres[0]}
+function niveauZebie(stage){return .8+ZEBIE_LEVELS[Math.min(11,Math.max(0,stage))]*.25}
+function afficherZebie(){const p=$('zebieProgress'),st=$('zebieStats');if(!p||!st)return;const done=zebie.completed?12:zebie.stage;p.textContent=zebie.completed?'🏆 PARCOURS TERMINÉ — ALL STAR VAINCU':`ÉTAPE ${Math.min(12,zebie.stage+1)}/12 · ${zebie.stage===11?'FINALE ALL STAR CI':COMMUNES[adversaireZebie(zebie.stage)].nom}`;const taux=zebie.attempts?Math.round(zebie.wins/zebie.attempts*100):0, tauxFinale=zebie.allStarAttempts?Math.round(zebie.allStarWins/zebie.allStarAttempts*100):0, defaitesFinale=Math.max(0,zebie.allStarAttempts-zebie.allStarWins-zebie.allStarDraws), moyenneButs=zebie.allStarAttempts?`${(zebie.allStarGoalsFor/zebie.allStarAttempts).toFixed(1)}–${(zebie.allStarGoalsAgainst/zebie.allStarAttempts).toFixed(1)}`:'—', fiabilite=zebie.allStarAttempts<20?'Échantillon trop faible pour conclure (objectif : au moins 20 essais).':'Échantillon initial exploitable ; poursuivre les essais pour confirmer la difficulté.';st.textContent=`${Math.min(11,done)}/11 communes conquises · ${Math.max(0,11-Math.min(11,done))} restantes · ${zebie.wins} victoires / ${zebie.losses} défaites · Réussite globale : ${taux}% · Finale ALL STAR : ${zebie.allStarWins} V / ${zebie.allStarDraws} N / ${defaitesFinale} D en ${zebie.allStarAttempts} essais (${tauxFinale}%) · Buts moyens joueur–ALL STAR : ${moyenneButs}. ${fiabilite}`;$('bZebie').textContent=zebie.completed?'REJOUER LE PARCOURS':'CONTINUER LE PARCOURS'}
+function activerZebie(){if(netReady||netRole==='guest'){statutReseau('Le parcours ZÉBIÉ se joue en solo. Quitte le salon pour continuer.');return}if($('modeMulti').value!=='solo')$('modeMulti').value='solo';tournoiActif=false;afficherTournoi();document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=true);$('adversaire').disabled=true;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=true);if(zebie.completed)zebie={home:communeActive,stage:0,wins:0,losses:0,attempts:0,allStarAttempts:0,allStarWins:0,allStarDraws:0,allStarGoalsFor:0,allStarGoalsAgainst:0,completed:false};if(zebie.stage===0&&zebie.wins===0)zebie.home=communeActive;zebieActive=true;const adv=adversaireZebie(zebie.stage);if(adv===zebie.home){zebie.home='abobo';}choisirCommune(zebie.home);adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;actualiserIdentites();M.niv=niveauZebie(zebie.stage);for(const b of $('niv').children)b.setAttribute('aria-pressed','false');$('aide').textContent=`Parcours ZÉBIÉ · Étape ${zebie.stage+1}/12 : ${zebie.stage===11?'la finale contre l’équipe ALL STAR CI':COMMUNES[adversaireActive].nom}. Une victoire débloque la suite.`;afficherZebie();}
+function resultatZebie(a,b){if(!zebieActive||netRole!=='none'||modeLocal)return;const stage=zebieStageAtKickoff;if(stage<0)return;zebie.attempts++;if(stage===11){zebie.allStarAttempts++;zebie.allStarGoalsFor+=a;zebie.allStarGoalsAgainst+=b;if(a===b)zebie.allStarDraws++;}if(a>b){zebie.wins++;if(stage===11){zebie.allStarWins++;zebie.completed=true;}else zebie.stage=Math.max(zebie.stage,stage+1);}else{zebie.losses++;}sauvegarderZebie();afficherZebie();const msg=a>b?(stage===11?'🏆 ALL STAR VAINCU ! TU ES LE ROI DU TCHIN TCHIN.':'Victoire ! La prochaine commune est débloquée.'):'Défaite : tu peux retenter cette étape. Ta progression est conservée.';$('aide').textContent=msg+' Score : '+a+' - '+b;}
+
+let actif=joueurs[4],actifB=joueurs[9],modeLocal=false;
+let peer=null,netConn=null,netRole='none',netReady=false,remoteInput={x:0,y:0,sprint:false,charge:0};let netLast=0,netRoom='';
+const dire=(s,d)=>{$('com').textContent=s;M.com=d||2.2};
+const choisir=a=>a[Math.floor(Math.random()*a.length)];
+function placer(engage){
+  for(const j of joueurs){const s=j.t?-1:1;j.x=j.role[0]*s;j.z=j.role[1];j.vx=j.vz=0;j.tacle=j.sonne=j.cd=j.tenu=0;j.dx=s;j.dz=0}
+  const e=joueurs[engage*5+4];e.x=engage?.8:-.8;e.z=0;
+  Object.assign(bal,{x:0,y:R,z:0,vx:0,vy:0,vz:0,porteur:null,dernier:null,puissant:0});armement=[0,0];actif=joueurs[4];actifB=joueurs[9];
+}
+function score(){$('pts').textContent=M.score[0]+' - '+M.score[1];const s=Math.ceil(M.temps);$('temps').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+const enfoncer=(sel,attr,val)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x.dataset[attr]===String(val)));
+// met le menu à jour selon le rôle : hors ligne, créateur ou invité
+function majSalon(){const invite=netRole==='guest'&&netReady,ligne=netReady;if(ligne)zebieActive=false;
+  document.querySelectorAll('#surfaces button,#duree button,#niv button,#tactique select,#modeMulti,#creerSalon').forEach(x=>x.disabled=invite);$('bZebie').disabled=ligne;$('bZebieOff').disabled=ligne;$('bTournoi').disabled=ligne;if(ligne)tournoiActif=false;
+  $('adversaire').disabled=ligne;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=ligne);
+  const res=$('resumeSalon');res.hidden=!ligne;
+  if(ligne){const moi=invite?adversaireActive:communeActive,lui=invite?communeActive:adversaireActive;
+    res.textContent=`Toi : ${KITS[moi].nom} · Adversaire : ${KITS[lui].nom} · Terrain : ${SOL.nom}. Choisis ton équipe dans la liste des communes.`;
+    enfoncer('[data-commune]','commune',invite?(monChoix||adversaireActive):communeActive)}
+  if(invite){enfoncer('[data-surface]','surface',surfaceActive);$('jouer').textContent=pretInvite?'PRÊT ✓ (annuler)':'JE SUIS PRÊT'}
+  else if(netRole==='host')$('jouer').textContent=!netReady?'LANCER LE MATCH':pretInvite?'LANCER LE MATCH':'EN ATTENTE : AMI PAS PRÊT'}
+function diffuserSalon(){if(netRole!=='host')return;majSalon();if(netReady&&netConn)netConn.send({type:'salon',commune:communeActive,adversaire:adversaireActive,surface:surfaceActive,duree:M.duree,pret:pretInvite})}
+function statutReseau(t){const e=$('etatReseau');if(e)e.textContent=t}
+// STUN public gratuit pour améliorer la traversée NAT entre réseaux différents.
+// Un relais TURN reste nécessaire sur certains réseaux mobiles/entreprises et n'est pas configuré sans fournisseur validé.
+const PEER_OPTIONS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+function chargerPeer(){return new Promise((resolve,reject)=>{if(window.Peer)return resolve();
+  const urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];let i=0;
+  (function essai(){if(i>=urls.length)return reject(Error('Impossible de charger le service de connexion. Vérifie Internet.'));
+    const sc=document.createElement('script');sc.src=urls[i++];sc.onload=()=>window.Peer?resolve():essai();sc.onerror=()=>{sc.remove();essai()};document.head.appendChild(sc)})()})}
+function codeAleatoire(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from({length:6},()=>a[Math.floor(Math.random()*a.length)]).join('')}
+let dernierRecu=0,dernierTic=0;
+function finReseau(txt){const invite=netRole==='guest';netReady=false;pretInvite=false;netConn=null;remoteInput={x:0,z:0,sprint:false,t:0};statutReseau(txt);
+  if(invite){netRole='none';$('jouer').textContent="COUP D'ENVOI";if(M.etat!=='menu'){M.etat='menu';$('menu').hidden=false;$('but').hidden=true}}else dire(txt,3);majSalon()}
+function fermerPeer(){const c=netConn,p=peer;peer=null;netConn=null;netReady=false;try{c&&c.close()}catch(_){}try{p&&p.destroy()}catch(_){}}
+// le téléphone coupe le service quand on passe sur WhatsApp : on se reconnecte au retour
+function reconnecter(){if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(_){}}}
+function surveiller(p){p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!document.hidden)reconnecter()},1000))}
+function brancher(c){
+  let messagesInvalides=0;
+  c.on('data',m=>{if(netConn!==c)return;dernierRecu=performance.now();
+    try{recevoirReseau(m)}catch(err){console.warn('Message réseau ignoré',err);if(++messagesInvalides>=5){try{c.close()}catch(_){}if(netConn===c)finReseau('Échanges réseau invalides : connexion fermée.')}}
+  });
+  c.on('error',e=>{console.warn('Erreur canal PeerJS',e);if(netConn===c)statutReseau('Réseau instable : tentative de maintien de la connexion…')});
+  c.on('close',()=>{if(netConn===c)finReseau(netRole==='host'?'Adversaire déconnecté : l’ordinateur prend le relais.':'Connexion interrompue. Rejoins à nouveau le salon.')})
+}
+function creerSalon(){statutReseau('Connexion au service en ligne…');chargerPeer().then(()=>{fermerPeer();netRoom=codeAleatoire();netRole='host';const p=peer=new Peer('camtchintchin-'+netRoom.toLowerCase(),PEER_OPTIONS);surveiller(p);
+  p.on('open',()=>{$('codeSalon').textContent=netRoom;$('inviter').hidden=!location.protocol.startsWith('http');if(!netReady){statutReseau('Salon ouvert. Envoie le code ou l’invitation, puis reviens ici.');$('jouer').textContent='LANCER LE MATCH'}});
+  p.on('connection',c=>{if(netConn&&netConn.open){c.on('open',()=>c.close());return}netConn=c;brancher(c);c.on('open',()=>{netReady=true;dernierRecu=performance.now();pretInvite=false;statutReseau('✅ Adversaire connecté ! Attends qu’il soit prêt.');diffuserSalon()})});
+  p.on('error',e=>{if(!netReady)statutReseau('Problème de connexion ('+(e.type||e.message)+'). Recrée un salon si besoin.')})}).catch(e=>statutReseau(e.message))}
+function rejoindreSalon(){const code=$('saisieCode').value.trim().toUpperCase();if(code.length!==6){statutReseau('Entre un code de 6 caractères.');return}statutReseau('Connexion au salon '+code+'…');chargerPeer().then(()=>{fermerPeer();netRole='guest';const p=peer=new Peer(undefined,PEER_OPTIONS);surveiller(p);let essais=0,delai;
+  const abandon=t=>{clearTimeout(delai);if(peer!==p)return;fermerPeer();netRole='none';statutReseau(t)};
+  const tenter=()=>{if(peer!==p||netReady)return;essais++;const c=netConn=p.connect('camtchintchin-'+code.toLowerCase(),{reliable:true});brancher(c);
+    c.on('open',()=>{clearTimeout(delai);netReady=true;netRoom=code;dernierRecu=performance.now();pretInvite=false;monChoix=monChoix||adversaireActive;statutReseau('✅ Connecté ! Choisis ton équipe puis appuie sur « Je suis prêt ».');c.send({type:'choix',commune:monChoix});majSalon()});
+    clearTimeout(delai);delai=setTimeout(()=>{if(netReady)return;if(essais<3){netConn=null;try{c.close()}catch(_){}tenter()}else abandon('Pas de réponse. Vérifie que l’hôte a le jeu ouvert, ou essayez sur le même Wi-Fi.')},7000)};
+  p.on('open',()=>{if(!netConn)tenter()});
+  p.on('error',e=>{if(netReady)return;if(e.type==='peer-unavailable'&&essais<3){clearTimeout(delai);delai=setTimeout(()=>{netConn=null;tenter()},2000)}else abandon(e.type==='peer-unavailable'?'Salon introuvable : vérifie le code et que l’hôte est toujours sur le jeu.':'Connexion impossible ('+(e.type||e.message)+').')})}).catch(e=>statutReseau(e.message))}
+async function inviter(){const url=location.origin+location.pathname+'?salon='+netRoom;
+  try{if(navigator.share){await navigator.share({title:'CAM TCHIN TCHIN',text:'Rejoins mon match ! Code '+netRoom,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);statutReseau('Lien copié : colle-le dans WhatsApp.')}catch(_){statutReseau(url)}}
+function recevoirReseau(m){if(!m)return;
+  // Le heartbeat doit répondre dans les deux sens, y compris dans le salon avant le coup d'envoi.
+  if(m.type==='ping'){try{if(netConn&&netConn.open)netConn.send({type:'pong',at:m.at||0})}catch(_){}return}
+  if(m.type==='pong')return;
+  if(m.type==='bye'){const c=netConn;finReseau(netRole==='host'?'Adversaire parti : l’ordinateur prend le relais.':'L’hôte a quitté la partie.');try{c&&c.close()}catch(_){}return}
+  if(netRole==='host'){
+    if(m.type==='choix'){if(COMMUNES[m.commune]){adversaireActive=m.commune;selAdversaire.value=m.commune;actualiserIdentites();diffuserSalon()}return}
+    if(m.type==='pret'){pretInvite=!!m.pret;statutReseau(pretInvite?'✅ Ton ami est prêt : lance le match !':'Ton ami n’est pas encore prêt.');diffuserSalon();return}
+    if(m.type==='input'){remoteInput={x:clamp(+m.x||0,-1,1),z:clamp(+m.z||0,-1,1),sprint:!!m.sprint,t:performance.now()};return}
+    if(m.type!=='action')return;
+    if(m.action==='pause'){pause();return}
+    if(M.etat!=='jeu'||M.pause)return;
+    if(m.action==='shoot')tirer(actifB,clamp(+m.force||0,0,1),false,m.puissance);if(m.action==='pass')passer(actifB,m.puissance);if(m.action==='tackle')tacler(actifB);if(m.action==='power')demanderPower(1);return}
+  if(netRole!=='guest')return;
+  if(m.type==='salon'){M.duree=m.duree;enfoncer('#duree button','v',m.duree);if(m.surface!==surfaceActive)choisirSurface(m.surface);adversaireActive=m.adversaire;selAdversaire.value=m.adversaire;if(m.commune!==communeActive)choisirCommune(m.commune);else actualiserIdentites();pretInvite=m.pret;majSalon();return}
+  if(m.type==='start'){M.duree=m.duree;M.temps=m.duree;M.score=[0,0];choisirSurface(m.surface);adversaireActive=m.adversaire;choisirCommune(m.commune);modeLocal=false;appliquerTactique();lancerInterne();return}
+  if(m.type==='state'){
+    if(M.etat==='menu')return;
+    // Un paquet incomplet ou corrompu ne doit jamais interrompre la boucle du jeu.
+    const etats=['jeu','but','fin'];
+    if(!etats.includes(m.etat)||!Number.isFinite(m.temps)||!Array.isArray(m.score)||m.score.length!==2||!m.score.every(Number.isFinite)||!Array.isArray(m.joueurs)||m.joueurs.length!==joueurs.length||!m.bal||!['x','y','z','vx','vy','vz'].every(k=>Number.isFinite(m.bal[k]))||!Number.isInteger(m.actifB)||m.actifB<0||m.actifB>=joueurs.length)return;
+    const avantEtat=M.etat;M.temps=clamp(m.temps,0,3600);M.score=m.score.map(v=>clamp(Math.floor(v),0,99));M.etat=m.etat;M.pause=!!m.pause;powershots=Array.isArray(m.powershots)?m.powershots.map(v=>clamp(+v||0,0,99)):powershots;armement=Array.isArray(m.armement)?m.armement.map(v=>clamp(+v||0,0,10)):armement;
+    for(let i=0;i<joueurs.length;i++){const a=m.joueurs[i],j=joueurs[i];if(Array.isArray(a)&&a.length>=8&&a.slice(0,8).every(Number.isFinite)){[j.cx,j.cz,j.vx,j.vz,j.dx,j.dz,j.tacle,j.sonne]=a;if(Math.hypot(j.cx-j.x,j.cz-j.z)>4){j.x=j.cx;j.z=j.cz}}}
+    const b=m.bal;bal.cx=b.x;bal.cy=b.y;bal.cz=b.z;bal.vx=b.vx;bal.vy=b.vy;bal.vz=b.vz;bal.puissant=!!b.puissant;if(Math.hypot(b.x-bal.x,b.z-bal.z)>5){bal.x=b.x;bal.y=b.y;bal.z=b.z}
+    bal.porteur=Number.isInteger(b.porteurIndex)&&b.porteurIndex>=0&&b.porteurIndex<joueurs.length?joueurs[b.porteurIndex]:null;actifB=joueurs[m.actifB];
+    $('com').textContent=m.com;$('but').hidden=M.etat!=='but';$('bPause').textContent=M.pause?'Reprendre':'Pause';score();
+    if(M.etat!==avantEtat){if(M.etat==='but'){M.bruit=1;supporters()}if(M.etat==='fin')fin()}}}
+// côté invité : glisse vers la dernière position reçue au lieu de sauter d'une image à l'autre
+function lisser(dt){if(M.pause||M.etat==='menu')return;const age=Math.min(.12,(performance.now()-dernierRecu)/1000),k=Math.min(1,dt*16);
+  for(const j of joueurs)if(j.cx!==undefined){j.x+=(j.cx+j.vx*age-j.x)*k;j.z+=(j.cz+j.vz*age-j.z)*k}
+  if(bal.cx!==undefined){bal.x+=(bal.cx+bal.vx*age-bal.x)*k;bal.z+=(bal.cz+bal.vz*age-bal.z)*k;bal.y+=(bal.cy-bal.y)*k}}
+addEventListener('pagehide',()=>{if(netReady&&netConn){try{netConn.send({type:'bye'})}catch(_){}}});
+// battement de cœur : repère une connexion perdue
+setInterval(()=>{const n=performance.now(),dort=n-dernierTic>3000;dernierTic=n;if(!netReady||!netConn||document.hidden)return;if(dort)dernierRecu=n;
+  try{netConn.send({type:'ping',at:n})}catch(_){const c=netConn;finReseau('La connexion réseau a été interrompue.');try{c&&c.close()}catch(__){}}const silence=n-dernierRecu;
+  if(silence>25000){const c=netConn;finReseau('Connexion perdue avec l’autre téléphone.');try{c.close()}catch(_){}}else if(silence>4000&&M.etat!=='menu')$('com').textContent='Connexion lente… attends un instant'},1000);
+function lancerInterne(){tactileSiTelephone();powershots=[2,2];armement=[0,0];placer(0);M.etat='jeu';M.pause=false;$('bPause').textContent='Pause';$('menu').hidden=true;$('but').hidden=true;score()}
+function envoyerEtat(force){if(netRole!=='host'||!netConn||!netReady||M.etat==='menu')return;const now=performance.now(),c=netConn,dc=c.dataChannel;if(!force&&(now-netLast<33||(dc&&dc.bufferedAmount>65536)))return;netLast=now;try{c.send({type:'state',temps:M.temps,score:M.score,etat:M.etat,pause:M.pause,powershots,armement,com:$('com').textContent,actifB:joueurs.indexOf(actifB),joueurs:joueurs.map(j=>[j.x,j.z,j.vx,j.vz,j.dx,j.dz,j.tacle,j.sonne]),bal:{x:bal.x,y:bal.y,z:bal.z,vx:bal.vx,vy:bal.vy,vz:bal.vz,puissant:bal.puissant,porteurIndex:bal.porteur?joueurs.indexOf(bal.porteur):-1}})}catch(e){console.warn('État réseau non envoyé',e);if(netConn===c)finReseau('Envoi interrompu : connexion réseau perdue.')}}
+const estTactile=()=>('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+function tactileSiTelephone(){if(estTactile())tactile()}
+function lancer(){if(netRole==='guest'){if(netReady&&netConn){pretInvite=!pretInvite;netConn.send({type:'pret',pret:pretInvite});majSalon()}return}
+  if(netReady&&!pretInvite){statutReseau('Attends que ton ami appuie sur « Je suis prêt ».');return}
+  modeLocal=!netReady&&$('modeMulti').value==='local';$('sB').textContent=KITS[adversaireActive].nom;if(tournoiActif&&!modeLocal&&!netReady){adversaireActive=tournoi.phase===0?tournoi.opponents[0]:tournoi.finalist;$('adversaire').value=adversaireActive;actualiserIdentites();}if(zebieActive&&!modeLocal&&!netReady){zebieStageAtKickoff=zebie.stage;adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;M.niv=niveauZebie(zebie.stage);actualiserIdentites();}else zebieStageAtKickoff=-1;appliquerTactique();M.score=[0,0];M.temps=M.duree;lancerInterne();if(zebieActive&&zebieStageAtKickoff===11){$('sB').textContent='ALL STAR CI';$('identites').textContent='ALL STAR CI — '+ALLSTAR_ROSTER.map((p,i)=>`${i+1}. ${p.name} (${p.role})`).join(' · ')+'. Effectif spécial : profils de vitesse, vision, défense et finition distincts.';}
+  if(netRole==='host'&&netReady)netConn.send({type:'start',duree:M.duree,commune:communeActive,adversaire:adversaireActive,surface:surfaceActive});
+  pretInvite=false;
+  const finale=zebieActive&&zebieStageAtKickoff===11;dire(finale?`🏆 FINALE ALL STAR ! ${KITS[communeActive].nom} défie l'élite du Tchin Tchin sur ${SOL.nom} !`:`Coup d'envoi : ${KITS[communeActive].nom} contre ${KITS[adversaireActive].nom} — ${SOL.nom} !`);if(finale){supporters();melodieEquipe(communeActive,true);bip(1750,.55,.2,'square')}else bip(2100,.35,.15,'square')}
+function marquer(t){M.score[t]++;M.etat='but';M.attente=2.8;M.engage=1-t;bal.porteur=null;$('but').hidden=false;score();M.bruit=1;
+  const finale=zebieActive&&zebieStageAtKickoff===11;dire(choisir(t?[`${finale?'ALL STAR CI':KITS[adversaireActive].nom} refroidit ${KITS[communeActive].nom}…`,`But de ${finale?'ALL STAR CI':KITS[adversaireActive].nom} !`]:[`${KITS[communeActive].nom} est en feu !`,`Le quartier explose !`,`Quel tchatcheur, ce ballon !`]),2.8);
+  supporters();melodieEquipe(t===0?communeActive:adversaireActive,true);[0,.18,.36,.54,.66,.9].forEach(d=>setTimeout(()=>son&&tam(.35),d*1000))}
+function fin(){M.etat='fin';bip(2100,.9,.15,'square');const[a,b]=M.score;
+  $('aide').textContent=(a>b?`Victoire de ${KITS[communeActive].nom} ! `:a<b?`${KITS[adversaireActive].nom} l'emporte. `:"Match nul. ")+"Score final : "+a+" - "+b;if(zebieActive)resultatZebie(a,b);if(tournoiActif)resultatTournoi(a,b);enregistrerMatchLocal(a,b);$('jouer').textContent='REJOUER';$('menu').hidden=false;pretInvite=false;if(netReady)majSalon()}
+
+// ---------- actions ----------
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function frapper(j,dx,dz,v,vy){const n=Math.hypot(dx,dz)||1;bal.puissant=0;bal.porteur=null;bal.dernier=j;bal.vx=dx/n*v;bal.vz=dz/n*v;bal.vy=vy;bal.x=j.x+dx/n*.8;bal.z=j.z+dz/n*.8;j.cd=.35;j.tenu=0;tam(.25);poussiere(j.x,j.z,4)}
+const aPortee=j=>bal.porteur===j||(!bal.porteur&&Math.hypot(bal.x-j.x,bal.z-j.z)<1.25&&bal.y<1.8);
+function tirer(j,force,power=false,reglage){if(!aPortee(j))return false;const s=j.t?-1:1;
+  // Visée fortement assistée vers le but adverse : marquer est plus accessible.
+  const vers=power||j.dx*s>-.2;const cz=clamp(j.z*.18+j.dz*1.7,-BUT+.25,BUT-.25)+rnd(-.48,.48);
+  const direction=vers?s*L-j.x:j.dx;
+  const puissance=clamp(+(reglage??$("curseurTir").value)||23,12,32);
+  const v=(puissance+force*5)*(power?1.72:1);
+  frapper(j,direction,vers?cz-j.z:j.dz,v,power?5.8:2.1+3.1*force*force);
+  if(power){powershots[j.t]--;armement[j.t]=0;bal.puissant=1;M.bruit=1;bip(90,.5,.3,'sawtooth',40)}
+  return true}
+function passer(j,reglage){if(!aPortee(j))return false;let best=null,sc=-1e9;
+  for(const k of joueurs){if(k.t!==j.t||k===j)continue;const d=dist(j,k);if(d<2)continue;
+    const al=((k.x-j.x)*j.dx+(k.z-j.z)*j.dz)/d;const v=al*14-d*.3-(k.gk?8:0);if(v>sc){sc=v;best=k}}
+  if(!best)return false;const tx=best.x+best.vx*.35,tz=best.z+best.vz*.35,d=Math.hypot(tx-j.x,tz-j.z);
+  frapper(j,tx-j.x,tz-j.z,clamp(+(reglage??$("curseurPasse").value)||15,6,24), d>13?2.8:.6);if(j.t===0)actif=best;return true}
+function tacler(j){if(j.tacle>0||j.sonne>0||j.cd>0||bal.porteur===j)return;j.tacle=.45;j.cd=1.1;j.vx=j.dx*11;j.vz=j.dz*11;tam(.12)}
+
+// ---------- commandes ----------
+const touches={},stick={x:0,y:0};let charge=-1,chargeB=-1,sprintT=false,powershots=[2,2],armement=[0,0];
+const monEquipe=()=>netRole==='guest'?1:0;
+function actualiserPower(){const b=$('bPower'),t=monEquipe(),arme=armement[t]>0,txt=arme?'ARMÉ !':`POWERSHOT ×${powershots[t]}`,off=powershots[t]<=0||M.etat!=='jeu'||M.pause;
+  if(b.textContent!==txt)b.textContent=txt;if(b.disabled!==off)b.disabled=off;b.classList.toggle('arme',arme)}
+function tirPuissant(j){if(tirer(j,1,true))dire('POWERSHOT ! Frappe surpuissante !',1.4)}
+// avec le ballon : frappe immédiate ; sans ballon : armé 4 s, part au premier contact
+function demanderPower(t){if(M.etat!=='jeu'||M.pause||powershots[t]<=0)return;
+  if(armement[t]>0){armement[t]=0;dire('Powershot annulé',1);return}
+  const j=t?actifB:actif;if(aPortee(j))tirPuissant(j);else{armement[t]=4;dire('Powershot armé : va toucher le ballon !',2)}}
+const envoyerAction=(action,force)=>{if(netConn&&netReady)netConn.send({type:'action',action,force,puissance:+$(action==='pass'?'curseurPasse':'curseurTir').value})};
+const enJeu=()=>M.etat==='jeu'&&!M.pause;
+function powerShot(t){audio();if(netRole==='guest'){envoyerAction('power');return}demanderPower(t===1?1:0)}
+const debutTir=()=>{if(enJeu()&&charge<0)charge=0};
+const finTir=()=>{if(charge<0)return;const f=charge;charge=-1;if(!enJeu())return;if(netRole==='guest')envoyerAction('shoot',f);else tirer(actif,f)};
+const debutTirB=()=>{if(enJeu()&&chargeB<0)chargeB=0};
+const finTirB=()=>{if(chargeB<0)return;const f=chargeB;chargeB=-1;if(enJeu())tirer(actifB,f)};
+const passe=t=>{if(netRole==='guest'){envoyerAction('pass');return}if(enJeu()&&!passer(t===1?actifB:actif))dire('Pas de passe : il te faut le ballon',1)};
+const tacle=t=>{if(netRole==='guest'){envoyerAction('tackle');return}if(enJeu())tacler(t===1?actifB:actif)};
+const pause=v=>{if(M.etat!=='jeu'&&M.etat!=='but')return;M.pause=v===undefined?!M.pause:v;charge=chargeB=-1;$('bPause').textContent=M.pause?'Reprendre':'Pause';if(M.pause)dire('Pause',1e9);else dire('On reprend !',1)};
+function boutonPause(){if(netRole==='guest')envoyerAction('pause');else pause()}
+// codes physiques : KeyW/A/S/D correspond à ZQSD sur AZERTY et à WASD sur QWERTY
+addEventListener('keydown',e=>{if(M.etat==='menu'||M.etat==='fin'||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(/^(Arrow|Space|Enter)/.test(e.code)||['KeyW','KeyA','KeyS','KeyD','KeyR','KeyE','KeyK','KeyF','KeyL','KeyP','Escape','ShiftLeft','ShiftRight','Slash','Period','ControlRight'].includes(e.code))e.preventDefault();if(e.repeat)return;touches[e.code]=1;const c=e.code;
+  if(c==='Space')debutTir();if(c==='KeyR')powerShot(0);if(c==='KeyE'||c==='KeyK')passe(0);if(c==='KeyF'||c==='KeyL')tacle(0);
+  if(modeLocal){if(c==='Enter')debutTirB();if(c==='Slash')passe(1);if(c==='Period')tacle(1);if(c==='ControlRight')powerShot(1)}
+  if(c==='KeyP'||c==='Escape')boutonPause()});
+addEventListener('keyup',e=>{if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();delete touches[e.code];if(e.code==='Space'&&M.etat!=='menu'){e.preventDefault();finTir()}if(e.code==='Enter'&&modeLocal)finTirB()});
+const relacheursTactiles=[];
+function toutRelacher(){for(const k in touches)delete touches[k];charge=chargeB=-1;sprintT=false;for(const fn of relacheursTactiles)fn();sid=null;stick.x=stick.y=0;$('pouce').style.transform='';$('stick').style.transform=''}
+addEventListener('blur',toutRelacher);addEventListener('pagehide',toutRelacher);addEventListener('orientationchange',()=>setTimeout(toutRelacher,80));
+$('saisieCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){toutRelacher();if(netRole!=='guest'){pause(true);envoyerEtat(true)}ac&&ac.suspend()}else{ac&&ac.resume();reconnecter()}});
+// direction demandée, convertie en coordonnées du terrain (selon la caméra de CE téléphone)
+function direction(clavier1,fleches,joystick){let ix=0,iy=0;
+  if(clavier1){ix+=(touches.KeyD?1:0)-(touches.KeyA?1:0);iy+=(touches.KeyS?1:0)-(touches.KeyW?1:0)}
+  if(fleches){ix+=(touches.ArrowRight?1:0)-(touches.ArrowLeft?1:0);iy+=(touches.ArrowDown?1:0)-(touches.ArrowUp?1:0)}
+  if(joystick){ix+=stick.x;iy+=stick.y}
+  const n=Math.hypot(ix,iy);if(n>1){ix/=n;iy/=n}
+  return cam.aspect<1?(netRole==='guest'?{x:iy,z:-ix}:{x:-iy,z:ix}):{x:ix,z:iy}}
+function tactile(){$('tactile').hidden=false;$('jeu').classList.add('tactile')}
+if(matchMedia('(pointer:coarse)').matches||('ontouchstart' in window)||navigator.maxTouchPoints>0){tactile();$('aide').textContent="Portrait ou paysage. Joystick à gauche ; maintiens TIR puis relâche ; PASSE, TACLE, SPRINT et POWERSHOT à droite. Les curseurs de puissance apparaissent en mettant Pause."}
+else $('aide').textContent="ZQSD (ou WASD) pour bouger, Maj gauche sprint, Espace tir, E passe, F tacle, R powershot, P pause. 2 joueurs : J2 flèches, Entrée tir, ! passe, : tacle, Maj droite sprint, Ctrl droit powershot.";
+addEventListener('touchstart',tactile,{passive:true});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+let sid=null,ox=0,oy=0;const st=$('stick'),zone=$('zoneStick');
+function bouge(e){const rayon=Math.max(24,st.offsetWidth*.38);let x=(e.clientX-ox)/rayon,y=(e.clientY-oy)/rayon;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}if(Math.hypot(x,y)<.12)x=y=0;stick.x=x;stick.y=y;$('pouce').style.transform=`translate(${x*rayon*.78}px,${y*rayon*.78}px)`}
+function lache(e){if(e.pointerId!==sid)return;sid=null;stick.x=stick.y=0;$('pouce').style.transform='';st.style.transform=''}
+// le joystick répond sur son cercle, ou n'importe où en bas à gauche (il vient alors sous le pouce)
+for(const el of[st,zone]){
+  el.addEventListener('pointerdown',e=>{if(sid==='touch')return;e.preventDefault();sid=e.pointerId;try{el.setPointerCapture(sid)}catch(_){}
+    st.style.transform='';const r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    if(el===zone){ox=e.clientX;oy=e.clientY;st.style.transform=`translate(${ox-cx}px,${oy-cy}px)`}else{ox=cx;oy=cy}
+    bouge(e)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId===sid)bouge(e)});
+  el.addEventListener('pointerup',lache);el.addEventListener('pointercancel',lache);el.addEventListener('lostpointercapture',e=>{if(e.target===el)lache(e)});
+}
+// empêche Android et iOS de prendre le geste pour un défilement ou un appui long
+for(const el of[st,zone,...document.querySelectorAll('.b'),$('bPower')])el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+addEventListener('touchend',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()},{passive:true});
+document.addEventListener('touchmove',e=>{if(M.etat!=='menu'&&M.etat!=='fin'&&!e.target.closest('.voile,input'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+if(!window.PointerEvent){st.addEventListener('touchstart',e=>{if(sid!==null)return;e.preventDefault();const t=e.changedTouches[0];sid='touch';bouge({clientX:t.clientX,clientY:t.clientY})},{passive:false});st.addEventListener('touchmove',e=>{if(sid!=='touch')return;e.preventDefault();const t=e.changedTouches[0];bouge({clientX:t.clientX,clientY:t.clientY})},{passive:false});const stopStick=()=>{if(sid==='touch'){sid=null;stick.x=stick.y=0;$('pouce').style.transform=''}};st.addEventListener('touchend',stopStick);st.addEventListener('touchcancel',stopStick);}
+const appui=(id,bas,haut)=>{const b=$(id),pointeurs=new Set();let secours=false;const terminer=e=>{if(pointeurs.size||secours){pointeurs.clear();secours=false;haut&&haut(e)}};b.addEventListener('pointerdown',e=>{if(pointeurs.has(e.pointerId))return;e.preventDefault();const vide=!pointeurs.size&&!secours;pointeurs.add(e.pointerId);if(vide)bas();try{b.setPointerCapture(e.pointerId)}catch(_){}});const stop=e=>{if(!pointeurs.has(e.pointerId))return;pointeurs.delete(e.pointerId);if(!pointeurs.size&&!secours)haut&&haut(e)};b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);if(!window.PointerEvent){b.addEventListener('touchstart',e=>{if(secours)return;e.preventDefault();secours=true;if(!pointeurs.size)bas()},{passive:false});const stopTouch=e=>{if(!secours)return;secours=false;haut&&haut(e)};b.addEventListener('touchend',stopTouch,{passive:false});b.addEventListener('touchcancel',stopTouch,{passive:false})}relacheursTactiles.push(()=>terminer());};
+appui('bTir',debutTir,finTir);appui('bPasse',()=>passe(0));appui('bPower',()=>powerShot(0));
+$('curseurPasse').addEventListener('input',e=>$('valPasse').textContent=e.target.value);$('curseurTir').addEventListener('input',e=>$('valTir').textContent=e.target.value);appui('bTacle',()=>tacle(0));appui('bSprint',()=>sprintT=true,()=>sprintT=false);
+$('surfaces').addEventListener('click',e=>{const b=e.target.closest('button[data-surface]');if(!b)return;for(const c of $('surfaces').children)c.setAttribute('aria-pressed',c===b);choisirSurface(b.dataset.surface);diffuserSalon()});
+for(const id of['duree','niv'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const c of $(id).children)c.setAttribute('aria-pressed',c===b);if(id==='duree'){M.duree=+b.dataset.v;M.temps=M.duree;score();diffuserSalon()}else M.niv=+b.dataset.v});
+$('inviter').onclick=inviter;$('creerSalon').onclick=()=>{audio();creerSalon()};$('rejoindreSalon').onclick=()=>{audio();rejoindreSalon()};$('jouer').onclick=()=>{audio();$('jouer').blur();lancer()};
+$('bZebie').onclick=()=>{audio();activerZebie();};$('bZebieOff').onclick=()=>{zebieActive=false;zebieStageAtKickoff=-1;tournoiActif=false;afficherTournoi();document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=false);$('adversaire').disabled=false;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=false);$('aide').textContent='Match libre : choisis tes équipes et lance le coup d’envoi.';afficherZebie();};afficherZebie();$('pseudoJoueur').value=profil.pseudo;$('pseudoJoueur').addEventListener('change',e=>{profil.pseudo=(e.target.value.trim().slice(0,20)||'Joueur');sauvegarderProfil();afficherProfil();synchroniserProfilCloud().catch(()=>{})});afficherProfil();initialiserCloud();$('ballSkin').addEventListener('change',e=>{const skin=BALL_SKINS[e.target.value];if(!skin||profil.victoires<skin.wins){actualiserCosmetiques();return}profil.ballSkin=e.target.value;sauvegarderProfil();actualiserCosmetiques()});actualiserCosmetiques();$('bTournoi').onclick=()=>{audio();activerTournoi()};afficherTournoi();
+$('bPause').onclick=()=>{$('bPause').blur();boutonPause()};
+$('bSon').onclick=()=>{son=!son;$('bSon').textContent='Son : '+(son?'oui':'non');$('bSon').blur()};
+
+// ---------- intelligence des joueurs ----------
+function vers(j,x,z,v){const dx=x-j.x,dz=z-j.z,d=Math.hypot(dx,dz);if(d<.3)return[0,0];const k=Math.min(1,d/1.5)*v/d;return[dx*k,dz*k]}
+function ia(j,chasseurs){
+  const s=j.t?-1:1,allStar=j.t===1&&adversaireActive==='allstar',niv=j.t?(allStar?Math.max(M.niv,1.15):M.niv):.95,profilAllStar=allStar?(j.allStar?.speed||1):1,v=SOL.vitesse*niv*profilAllStar;
+  // En ZÉBIÉ, la difficulté renforce aussi les décisions : lecture du jeu, pressing et choix de passe/tir.
+  const intelligence=j.t?(allStar?clamp(.78+(j.allStar?.vision||1)*.22,0,1):clamp((M.niv-.8)/.25,0,1)):.48;
+  const profilDefense=allStar?(j.allStar?.defense||1):1;
+  if(j.gk){
+    if(bal.porteur===j){if(j.tenu>.6){j.dx=s;j.dz=rnd(-.6,.6);passer(j)}return[0,0]}
+    // anticipe la trajectoire d'un tir
+    if(!bal.porteur&&bal.vx*-s>6){const t=(-s*(L-1)-bal.x)/bal.vx;if(t>0&&t<1.2)return vers(j,-s*(L-1),clamp(bal.z+bal.vz*t,-BUT+.3,BUT-.3),v*1.25)}
+    const proche=(bal.x*-s)>L-7&&Math.abs(bal.z)<6&&!bal.porteur;
+    if(proche)return vers(j,bal.x,bal.z,v*(allStar?(j.allStar?.defense||1):1));
+    return vers(j,-s*(L-1),clamp(bal.z+bal.vz*.15,-BUT+.4,BUT-.4),v*.82*(allStar?(j.allStar?.defense||1):1))}
+  if(bal.porteur===j){
+    const gx=s*L-j.x,gz=-j.z,dg=Math.hypot(gx,gz);
+    const adv=joueurs.filter(k=>k.t!==j.t).sort((a,b)=>dist(a,j)-dist(b,j))[0];
+    j.dx=gx/dg;j.dz=gz/dg;
+    if(dg<9.5-intelligence*1.6&&j.tenu>.45-intelligence*.18){tirer(j,rnd(.15,.7)*(allStar?(j.allStar?.finish||1):1));return[0,0]}
+    if(dist(adv,j)<2.8&&j.tenu>.48&&Math.random()<(.05+intelligence*.20)){if(passer(j))return[0,0]}
+    if(allStar&&dist(adv,j)<4.4&&j.tenu>.32&&Math.random()<.22){if(passer(j))return[0,0]}
+    let ex=0,ez=0;if(dist(adv,j)<3.5){ez=(j.z>adv.z?1:-1)*.7}
+    const n=Math.hypot(j.dx+ex,j.dz+ez);return[(j.dx+ex)/n*v*.93,(j.dz+ez)/n*v*.93]}
+  if(chasseurs[j.t]===j){
+    const c=bal.porteur;
+    if(c&&c.t!==j.t&&!c.gk&&dist(j,c)<2.5+intelligence*.45&&Math.random()<clamp((.012+intelligence*.028)*niv*profilDefense,0,.12)){const d=dist(j,c)||1;j.dx=(c.x-j.x)/d;j.dz=(c.z-j.z)/d;tacler(j)}
+    return vers(j,bal.x+bal.vx*(.25+intelligence*.18),bal.z+bal.vz*(.25+intelligence*.18),c&&c.t!==j.t?v*.94:v)}
+  const attaque=bal.porteur&&bal.porteur.t===j.t;
+  const tx=clamp(j.role[0]*s+bal.x*.65+(attaque?s*5:-s*1.5),-L+2,L-2),tz=clamp(j.role[1]+bal.z*.35,-l+1,l-1);
+  return vers(j,tx,tz,v*.85);
+}
+
+// ---------- simulation (pas fixe de 1/60 s) ----------
+function step(dt){
+  M.horloge+=dt;
+  if(M.com>0&&(M.com-=dt)<=0)$('com').textContent='';
+  if(M.etat==='but'){M.attente-=dt;if(M.attente<=0){$('but').hidden=true;if(M.temps<=0)fin();else{M.etat='jeu';placer(M.engage);bip(2100,.25,.12,'square')}}}
+  else if(M.etat==='jeu'){M.temps-=dt;if(M.temps<=0){M.temps=0;score();fin();return}score()}
+  else return;
+  const jeu=M.etat==='jeu';
+  if(charge>=0)charge=Math.min(1,charge+dt*1.4);if(chargeB>=0)chargeB=Math.min(1,chargeB+dt*1.4);
+  // joueur contrôlé : le porteur, sinon le plus proche du ballon (avec marge)
+  if(bal.porteur&&bal.porteur.t===0)actif=bal.porteur;
+  else{const c=joueurs.filter(j=>j.t===0&&!j.gk).sort((a,b)=>dist(a,bal)-dist(b,bal))[0];if(actif.gk||dist(actif,bal)>dist(c,bal)+2.5)actif=c}
+  if(bal.porteur&&bal.porteur.t===1)actifB=bal.porteur;else{const c=joueurs.filter(j=>j.t===1&&!j.gk).sort((a,b)=>dist(a,bal)-dist(b,bal))[0];if(actifB.gk||dist(actifB,bal)>dist(c,bal)+2.5)actifB=c}
+  const chasseurs=[0,1].map(t=>joueurs.filter(j=>j.t===t&&!j.gk&&j.sonne<=0).sort((a,b)=>dist(a,bal)-dist(b,bal))[0]);
+  for(let t=0;t<2;t++)if(armement[t]>0&&jeu){armement[t]=Math.max(0,armement[t]-dt);const j=t?actifB:actif;
+    if(armement[t]>0&&j.sonne<=0&&j.tacle<=0&&(bal.porteur===j||j.cd<=0)&&aPortee(j))tirPuissant(j)}
+  for(const j of joueurs){
+    j.cd=Math.max(0,j.cd-dt);if(bal.porteur===j)j.tenu+=dt;else j.tenu=0;
+    let cx=0,cz=0,a=SOL.accel;
+    if(j.tacle>0){j.tacle-=dt;a=0;j.vx*=1-2.2*dt/SOL.glisse;j.vz*=1-2.2*dt/SOL.glisse;poussiere(j.x,j.z,1);trace(j.x,j.z,Math.atan2(j.vz,j.vx),true);if(j.tacle<=0)j.sonne=.3}
+    else if(j.sonne>0){j.sonne-=dt}
+    else if(!jeu){}
+    else if((j===actif&&!modeLocal)||(modeLocal&&(j===actif||j===actifB))||(netRole==='host'&&netReady&&j===actifB)){
+      const distant=netRole==='host'&&netReady&&j===actifB,p2=modeLocal&&j===actifB;
+      const d=distant?(performance.now()-remoteInput.t<500?remoteInput:{x:0,z:0}):p2?direction(false,true,false):direction(true,!modeLocal,true);
+      const sprint=distant?!!d.sprint:p2?touches.ShiftRight:(touches.ShiftLeft||sprintT);
+      const v=SOL.vitesse*(sprint?1.25:1)*(bal.porteur===j?.93:1);
+      cx=(d.x||0)*v;cz=(d.z||0)*v;
+    }else[cx,cz]=ia(j,chasseurs);
+    if(a){const dx=cx-j.vx,dz=cz-j.vz,d=Math.hypot(dx,dz),m=a*dt;if(d>m){j.vx+=dx/d*m;j.vz+=dz/d*m}else{j.vx=cx;j.vz=cz}}
+    j.x=clamp(j.x+j.vx*dt,-L-.5,L+.5);j.z=clamp(j.z+j.vz*dt,-l-.3,l+.3);
+    const sp=Math.hypot(j.vx,j.vz);
+    if(sp>.6&&j.tacle<=0){j.dx=j.vx/sp;j.dz=j.vz/sp;const av=Math.floor(j.pas/Math.PI);j.pas+=sp*dt*1.7;
+      if(Math.floor(j.pas/Math.PI)!==av){trace(j.x,j.z,Math.atan2(j.vz,j.vx));if(sp>5)poussiere(j.x-j.dx*.4,j.z-j.dz*.4,2)}}
+  }
+  for(let i=0;i<10;i++)for(let k=i+1;k<10;k++){const a=joueurs[i],b=joueurs[k];const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01;if(d<.8){const p=(.8-d)/2/d;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
+  if(!jeu){bal.vx*=.9;bal.vz*=.9}
+  // tacle : arrache le ballon
+  for(const j of joueurs)if(j.tacle>0&&jeu){const c=bal.porteur;
+    if(c&&c.t!==j.t&&dist(j,c)<1.3){bal.puissant=0;bal.porteur=null;c.sonne=.7;c.cd=.8;bal.dernier=j;bal.vx=j.dx*9+rnd(-2,2);bal.vz=j.dz*9+rnd(-2,2);bal.vy=2;dire('Quel tacle !',1.4)}
+    else if(!c&&Math.hypot(bal.x-j.x,bal.z-j.z)<1.1&&bal.y<1){bal.puissant=0;bal.dernier=j;bal.vx=j.dx*13;bal.vz=j.dz*13;bal.vy=1.5}}
+  if(bal.porteur){const j=bal.porteur,k=Math.min(1,dt*18),h=j.gk?1.1:R;
+    const tx=j.x+j.dx*.75,tz=j.z+j.dz*.75;
+    bal.x+=(tx-bal.x)*k;bal.z+=(tz-bal.z)*k;bal.y+=(h-bal.y)*k;bal.vx=j.vx;bal.vz=j.vz;bal.vy=0;
+    // le gardien tient le ballon dans ses mains
+    if(!j.gk){bal.x=clamp(bal.x,-L+.1,L-.1);if(Math.abs(bal.z)>l)bal.z=Math.sign(bal.z)*l}
+  }else{
+    const ax=bal.x;
+    bal.vy-=18*dt;bal.x+=bal.vx*dt;bal.y+=bal.vy*dt;bal.z+=bal.vz*dt;
+    const auSol=bal.y<=R+.01;
+    if(bal.y<R){bal.y=R;if(bal.vy<-2){
+        // rebond irrégulier : la latérite dévie le ballon
+        bal.vy=-bal.vy*SOL.rebond*rnd(.85,1.15);const s=Math.hypot(bal.vx,bal.vz)*.07*SOL.irregulier;bal.vx+=rnd(-s,s);bal.vz+=rnd(-s,s);poussiere(bal.x,bal.z,3)}else bal.vy=0}
+    if(auSol){const f=Math.max(0,1-SOL.frottement*dt);bal.vx*=f;bal.vz*=f}
+    if(Math.abs(bal.x)>L){const s=Math.sign(bal.x);
+      if(Math.abs(bal.z)<BUT-R&&bal.y<HAUT){if(jeu&&Math.abs(ax)<=L)marquer(s>0?0:1);
+        if(Math.abs(bal.x)>L+1.5){bal.x=s*(L+1.5);bal.vx*=-.1}}
+      else if(Math.abs(ax)<=L+R){const poteau=Math.abs(bal.z)<BUT+R&&bal.y<HAUT+R;bal.x=s*L;bal.vx*=-.65;bal.puissant=0;if(poteau&&jeu){dire('Sur le poteau !',1.4);bip(700,.2,.2,'square',500);M.bruit=.8}}}
+    // pas de touche : la bordure de pneus renvoie le ballon
+    if(Math.abs(bal.z)>l){bal.z=Math.sign(bal.z)*l;bal.vz*=-.6;bal.puissant=0}
+    if(bal.puissant){poussiere(bal.x,bal.z,1);if(Math.hypot(bal.vx,bal.vz)<14)bal.puissant=0}
+    if(jeu){let best=null,bd=1e9;
+      for(const j of joueurs){if(j.cd>0||j.sonne>0||j.tacle>0)continue;const d=Math.hypot(bal.x-j.x,bal.z-j.z);if(d<(j.gk?1.55:.95)&&bal.y<(j.gk?2.6:1.3)&&d<bd){bd=d;best=j}}
+      if(best){const v=Math.hypot(bal.vx,bal.vz);
+        if(bal.puissant){
+          // powershot : traverse les joueurs, le gardien ne l'arrête qu'une fois sur quatre
+          best.cd=.6;
+          if(best.gk){if(Math.random()<.25){bal.puissant=0;bal.vx*=-.35;bal.vz=rnd(-9,9);bal.vy=3;dire('Quelle parade !',1.4);tam(.3)}}
+          else if(best.t!==bal.dernier.t){best.sonne=.5}
+        }
+        else if(best.gk&&v>17&&Math.random()<(best.t?.16:.13)){/* le tir passe */best.cd=.4}
+        else if(best.gk&&v>15){bal.vx*=-.35;bal.vz=rnd(-9,9);bal.vy=3;best.cd=.4;dire('Quelle parade !',1.4);tam(.3)}
+        else bal.porteur=bal.dernier=best}}
+  }
+  // rester coincé derrière un but : engagement
+  if(jeu&&Math.abs(bal.x)>L+1&&!bal.porteur)placer(0);
+}
+
+// ---------- rendu ----------
+let camX=0,camZ=0,vue='ballon';
+try{if(localStorage.getItem('ctt-vue')==='terrain')vue='terrain'}catch(_){}
+const libelleVue=()=>$('bVue').textContent=vue==='ballon'?'Vue : ballon':'Vue : terrain';libelleVue();
+$('bVue').onclick=()=>{vue=vue==='ballon'?'terrain':'ballon';try{localStorage.setItem('ctt-vue',vue)}catch(_){}libelleVue();$('bVue').blur()};
+// vue d'ensemble : recule la caméra jusqu'à ce que tout le terrain (buts compris) tienne à l'écran
+const coins=[];for(const x of[-L-1.8,L+1.8])for(const z of[-l-.6,l+.6])coins.push(new THREE.Vector3(x,0,z));
+for(const x of[-L-1.8,L+1.8])for(const z of[-BUT,BUT])coins.push(new THREE.Vector3(x,HAUT,z));
+const pt=new THREE.Vector3();
+function vueTerrain(portrait,sens){cam.fov=45;cam.updateProjectionMatrix();
+  const e=(portrait?74:56)*Math.PI/180,maxY=portrait?.64:.72;let d=20;
+  for(;d<150;d+=1){cam.position.set(portrait?-Math.cos(e)*d*sens:0,Math.sin(e)*d,portrait?0:Math.cos(e)*d);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+    if(coins.every(c=>{pt.copy(c).project(cam);return Math.abs(pt.x)<.97&&Math.abs(pt.y)<maxY}))break}
+  return d}
+function dessiner(dt){
+  for(const j of joueurs){j.p.position.set(j.x,0,j.z);j.p.rotation.y=Math.atan2(-j.dz,j.dx);
+    const a=Math.hypot(j.vx,j.vz)>.6?Math.sin(j.pas)*.8:0;
+    j.jambes[0].rotation.z=a;j.jambes[1].rotation.z=-a;
+    j.corps.rotation.z=j.tacle>0?1.15:j.sonne>0?-.4:0;j.corps.position.y=j.tacle>0?-.25:0;
+    j.o.position.set(j.x,.02,j.z)}
+  balle.position.set(bal.x,bal.y,bal.z);balle.material.emissive.set(bal.puissant?'#ff5a00':'#000000');balle.rotation.z-=bal.vx*dt*2;balle.rotation.x+=bal.vz*dt*2;
+  ob.position.set(bal.x,.03,bal.z);ob.scale.setScalar(Math.max(.4,.9-bal.y*.08));
+  anneau.visible=M.etat==='jeu';const moi=netRole==='guest'?actifB:actif;anneau.position.set(moi.x,.04,moi.z);actualiserPower();$('jeu').classList.toggle('en-pause',M.pause&&M.etat!=='fin');
+  for(const q of grains){if(q.v>0){q.v-=dt*1.7;q.m.position.y+=dt*.7;q.m.scale.setScalar(2.2-q.v*1.4)}q.m.material.opacity=Math.max(0,q.v)*.6}
+  const t=M.horloge,saut=M.etat==='but'?.45:.05;
+  for(const f of foule)f.p.position.y=Math.abs(Math.sin(t*(M.etat==='but'?9:2.5)+f.ph))*saut;
+  drapeaux.forEach((d,i)=>d.rotation.y=Math.sin(t*3+i)*.35);
+  if(traceSale&&(traceSale+=1)>8){texSol.needsUpdate=true;traceSale=0}
+  camX+=(clamp(bal.x,-13,13)-camX)*(1-Math.exp(-5.5*dt));
+  camZ+=(clamp(bal.z,-9,9)-camZ)*(1-Math.exp(-5.5*dt));
+  const portrait=cam.aspect<1,sens=netRole==='guest'?-1:1;
+  if(vue==='terrain'){const d=vueTerrain(portrait,sens),h=$('jeu').clientHeight,w=$('jeu').clientWidth;
+    scene.fog.near=d+25;scene.fog.far=d+90;cam.setViewOffset(w,h,0,h*.025,w,h)}
+  else{scene.fog.near=55;scene.fog.far=110;cam.clearViewOffset();
+    if(portrait){cam.fov=62;cam.position.set(camX-17*sens,19,camZ);cam.lookAt(camX+2*sens,0,camZ)}
+    else{cam.fov=cam.aspect>1.9?36:44;cam.position.set(camX*.85,17,22+camZ*.6);cam.lookAt(camX*.85,0,camZ*.6)}}
+  cam.updateProjectionMatrix();
+  $('jauge').firstElementChild.style.width=Math.max(0,charge)*100+'%';$('jauge').hidden=charge<0;
+  if(foulG){M.bruit=Math.max(0,M.bruit-dt*.35);foulG.gain.value=son&&M.etat!=='menu'&&!M.pause?.025+M.bruit*.14:0;
+    // tam-tam des supporters
+    if(M.etat==='jeu'&&!M.pause){const b=Math.floor(t*3.3);if(b!==M.beat){M.beat=b;if([0,3,4,6].includes(b%8))tam(.07)}}}
+  renderer.render(scene,cam);
+}
+function taille(){const w=$('jeu').clientWidth,h=$('jeu').clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',taille);addEventListener('orientationchange',()=>{toutRelacher();setTimeout(taille,350)});
+window.visualViewport&&visualViewport.addEventListener('resize',taille);window.ResizeObserver&&new ResizeObserver(taille).observe($('jeu'));
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(netRole!=='guest')pause(true)});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{texSol.needsUpdate=true});
+taille();placer(0);
+let avant=performance.now(),reste=0;
+(function boucle(now){requestAnimationFrame(boucle);const dt=Math.min(.05,Math.max(0,((now||avant)-avant)/1000));avant=now||avant;
+  if(netRole==='guest'&&netReady){
+    lisser(dt);M.horloge+=dt;if(charge>=0)charge=Math.min(1,charge+dt*1.4);
+    for(const j of joueurs)j.pas+=Math.hypot(j.vx,j.vz)*dt*1.7;
+    if(netConn&&M.etat!=='menu'&&(now||0)-netLast>33){netLast=now;const d=direction(true,true,true);netConn.send({type:'input',x:d.x,z:d.z,sprint:!!(sprintT||touches.ShiftLeft)})}
+  }else if(!M.pause){reste=Math.min(reste+dt,.05);let n=0;while(reste>=1/60&&n<3){step(1/60);reste-=1/60;n++}}
+  if(netRole==='host')envoyerEtat();dessiner(dt)})();
+const invite=(new URLSearchParams(location.search).get('salon')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+if(invite.length===6){$('saisieCode').value=invite;rejoindreSalon();$('onlineBox').scrollIntoView({block:'center'});addEventListener('pointerdown',()=>audio(),{once:true})}
+$('exporterStats').addEventListener('click',exporterStatistiques);$('pseudoJoueur').addEventListener('change',()=>{profil.pseudo=$('pseudoJoueur').value.trim().slice(0,20)||'Joueur';sauvegarderProfil();afficherProfil();synchroniserProfilCloud().catch(()=>{})});
+window.__test={cam,coins,etat:()=>({communeActive,adversaireActive,surfaceActive}),entree:()=>remoteInput,M,bal,joueurs,step,lancer,SOL,tirer,passer,powerShot,actif:()=>actif,pw:()=>powershots,choisirCommune,appliquerTactique};
+}
+// Chargement avec trois sources de secours : le jeu n'attache ses commandes
+// qu'une fois le moteur 3D réellement disponible.
+(function chargerMoteur(){
+  const urls=[
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js'
+  ];
+  const aide=document.getElementById('aide');
+  aide.textContent='Chargement du moteur 3D…';
+  let i=0;
+  function suivant(){
+    if(i>=urls.length){
+      aide.textContent='Le moteur 3D ne peut pas être téléchargé. Vérifie ta connexion Internet, puis recharge le fichier. Les commandes seront activées dès que le moteur sera disponible.';
+      return;
+    }
+    const script=document.createElement('script');
+    script.src=urls[i++];
+    script.onload=()=>{try{initGame()}catch(err){console.error(err);aide.textContent='Erreur au démarrage : '+(err&&err.message?err.message:'erreur JavaScript')+'. Recharge la page.'}};
+    script.onerror=()=>{script.remove();suivant()};
+    document.head.appendChild(script);
+  }
+  suivant();
+})();
+</script>
+
+</body></html>
