@@ -102,6 +102,7 @@ input[type=text],input:not([type]){-webkit-user-select:text;user-select:text}
 #regles ul{margin:8px 0;padding-left:18px}#regles li{margin:3px 0}
 #resumeSalon{font-size:14px;line-height:1.5;margin:6px 0}
 button:disabled,select:disabled{opacity:.5;cursor:default}
+@media(min-width:701px){#com{left:160px;right:160px}}
 </style>
 </head><body>
 <div id="jeu">
@@ -133,6 +134,8 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
         <li><b>Powershot :</b> 2 par équipe et par match. Sans le ballon, il reste armé 4 secondes et part au premier contact.</li>
         <li><b>Sur téléphone :</b> joystick à gauche ; maintiens TIR puis relâche ; boutons PASSE, TACLE, SPRINT et POWERSHOT à droite.</li>
         <li><b>Sur ordinateur :</b> ZQSD pour bouger, Maj gauche sprint, Espace tir, E passe, F tacle, R powershot, P pause.</li>
+        <li><b>Capacités :</b> chaque commune a un avantage réel pendant le match.</li>
+        <li><b>Gardiens et powershot :</b> un powershot tiré depuis le camp adverse est plus rapide et plus dur à arrêter.</li>
         <li><b>Caméra :</b> le bouton « Vue » passe du suivi du ballon au terrain entier.</li>
         <li><b>En ligne :</b> crée un salon et envoie le lien ou le code. Chacun choisit son équipe, le créateur choisit le terrain et la durée. L'invité appuie sur « Je suis prêt », puis le créateur lance le match.</li>
       </ul>
@@ -154,6 +157,9 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
     <p><b>CHOISIS L’ÉQUIPE ADVERSE</b></p>
     <div class="choix"><select id="adversaire" aria-label="Équipe adverse" style="font:700 15px 'Barlow Semi Condensed';padding:9px 12px;border-radius:8px;background:#fff3df;color:#24140f;border:0;max-width:100%"></select></div>
     <div class="choix" id="adversaires" aria-label="Choisir l'équipe adverse"></div>
+    <div id="ficheAllStar" hidden style="border:2px solid #ffc52e;border-radius:12px;padding:10px;background:#0005">
+      <svg viewBox="0 0 100 112" width="84" role="img" aria-label="Logo ALL STAR CI"><path d="M50 3 95 18V58C95 85 75 101 50 109 25 101 5 85 5 58V18Z" fill="#087b4b" stroke="#f6c445" stroke-width="5"/><path d="M50 20l8 22h23L63 56l7 23-20-14-20 14 7-23-18-14h23Z" fill="#f6c445"/><text x="50" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#fff3df">ALL STAR</text></svg>
+      <ul id="rosterAllStar" style="list-style:none;padding:0;margin:4px 0;font-size:13px"></ul></div>
     <p id="identites" style="font-size:13px;line-height:1.45;opacity:.9"></p>
     <div class="choix" id="duree"><button data-v="120">2 min</button><button data-v="180" aria-pressed="true">3 min</button><button data-v="300">5 min</button></div>
     <div class="choix" id="niv"><button data-v="0.8">Tranquille</button><button data-v="0.92" aria-pressed="true">Normal</button><button data-v="1.04">Chaud</button></div>
@@ -172,6 +178,9 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
       <label for="ballSkin" style="font-weight:700;font-size:13px">PERSONNALISATION DU BALLON</label>
       <select id="ballSkin" style="display:block;width:100%;padding:8px;border-radius:7px;margin:5px 0 9px;background:#fff3df;color:#24140f"><option value="classic">Classique — offert</option><option value="gold">Or — 3 victoires</option><option value="orange">Orange — 5 victoires</option><option value="lagoon">Lagune — 10 victoires</option></select>
       <div id="profilStats" aria-live="polite" style="font-size:12px;text-align:center"></div>
+      <label for="emailCompte" style="font-weight:700;font-size:13px">RETROUVER MON COMPTE SUR UN AUTRE TÉLÉPHONE</label>
+      <input id="emailCompte" type="email" autocomplete="email" placeholder="ton@email.com" style="display:block;width:100%;box-sizing:border-box;padding:9px;border-radius:7px;border:0;margin:5px 0">
+      <div class="choix"><button type="button" id="bLierCompte">SAUVEGARDER MON COMPTE</button><button type="button" id="bRetrouverCompte">RETROUVER MON COMPTE</button></div>
       <div style="font-size:13px;font-weight:700;margin-top:8px">🏅 CLASSEMENT DES COMMUNES (sur cet appareil)</div>
       <ol id="classementCommunes" style="font-size:12px;margin:5px 0;padding-left:24px"></ol>
       <div style="border-top:1px solid #fff3df44;margin-top:10px;padding-top:9px">
@@ -234,7 +243,7 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
       communes.querySelectorAll('[data-commune]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.commune===id)));
       const info=document.getElementById('communeInfo');if(info)info.textContent=noms[id]+' : '+infos[id];
     }else{
-      if(!noms[id])return;
+      if(!noms[id]&&id!=='allstar')return;
       if(id===st.commune)id=Object.keys(noms).find(k=>k!==st.commune)||id;
       st.adversaire=id;
     }
@@ -244,6 +253,7 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
     if(typeof window.__cttMenuOnChange==='function')window.__cttMenuOnChange(type,id,st);
   };
   Object.entries(noms).forEach(([id,nom])=>{const b=document.createElement('button');b.type='button';b.textContent=nom;b.dataset.adversaire=id;b.setAttribute('aria-pressed',String(id==='cocody'));adversaires.appendChild(b);lierAppui(b,()=>choisir('adversaire',id))});
+  {const b=document.createElement('button');b.type='button';b.textContent='⭐ ALL STAR';b.dataset.adversaire='allstar';b.setAttribute('aria-pressed','false');adversaires.appendChild(b);lierAppui(b,()=>choisir('adversaire','allstar'))}
   communes.querySelectorAll('[data-commune]').forEach(b=>lierAppui(b,()=>{if(!b.disabled)choisir('commune',b.dataset.commune)}));
   select.addEventListener('change',()=>choisir('adversaire',select.value));
 })();
@@ -328,6 +338,11 @@ let communeActive=window.__cttMenuSelection?.commune||'abobo';
 let monChoix=null,pretInvite=false;
 let adversaireActive=window.__cttMenuSelection?.adversaire||'cocody';
 const CAPACITES={allstar:['Élite nationale','Collectif complet : vitesse, vision et précision supérieures'],abobo:['Poussée du quartier','Accélération temporaire'],yopougon:['Pressing populaire','Récupération plus agressive'],adjame:['Relance express','Passe plus rapide'],cocody:['Passe millimétrée','Précision des passes améliorée'],treichville:['Mur défensif','Résistance accrue aux tacles'],portbouet:['Vent du littoral','Vitesse de pointe améliorée'],marcory:['Frappe lourde','Tirs plus puissants'],koumassi:['Combativité','Accélération après récupération'],plateau:['Maîtrise technique','Contrôle du ballon amélioré'],attecoube:['Endurance des collines','Sprint prolongé'],bingerville:['Jeu collectif','Coéquipiers plus réactifs'],songon:['Éclair lagunaire','Démarrage très rapide']};
+// Effets réels des capacités sur le match (1 = valeur normale).
+const TRAITS={abobo:{elan:1.07},yopougon:{portee:1.3,pressing:1.5},adjame:{passe:1.18},cocody:{reception:1.25},treichville:{sonne:.4,controle:.88},portbouet:{vitesse:1.025},marcory:{tir:1.12},koumassi:{recup:1.14},plateau:{controle:.8},attecoube:{sprint:1.33},bingerville:{appui:1.14},songon:{accel:1.35},allstar:{}};
+const equipeDe=t=>t?adversaireActive:communeActive,trait=(t,k,d=1)=>TRAITS[equipeDe(t)]?.[k]??d;
+const elan=[0,0],recup=[0,0];let dernierePossession=-1;
+const boost=t=>(elan[t]>0?trait(t,'elan'):1)*(recup[t]>0?trait(t,'recup'):1)*trait(t,'vitesse');
 const decoCommune=new THREE.Group();scene.add(decoCommune);
 let maillotsReady=false;
 function panneauTexte(txt,couleur){const c=document.createElement('canvas');c.width=512;c.height=128;const k=c.getContext('2d');k.fillStyle=couleur;k.fillRect(0,0,512,128);k.fillStyle='#fff7e8';k.font='bold 54px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt.toUpperCase(),256,65);return new THREE.CanvasTexture(c)}
@@ -367,11 +382,11 @@ function actualiserIdentites(){
  if(maillotsReady)appliquerMaillots();
 }
 const selAdversaire=$('adversaire');
-const optionAllStar=document.createElement('option');optionAllStar.value='allstar';optionAllStar.textContent='⭐ ALL STAR CI (finale ZÉBIÉ)';optionAllStar.hidden=true;selAdversaire.append(optionAllStar);
+const optionAllStar=document.createElement('option');optionAllStar.value='allstar';optionAllStar.textContent='⭐ ALL STAR CI (difficulté maximale)';selAdversaire.append(optionAllStar);
 Object.entries(COMMUNES).forEach(([id,c])=>{const o=document.createElement('option');o.value=id;o.textContent=c.nom;selAdversaire.append(o)});
 selAdversaire.value=adversaireActive;
 const adversairesUI=$('adversaires');
-function actualiserBoutonsAdversaires(){adversairesUI.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adversaire===adversaireActive)));}
+function actualiserBoutonsAdversaires(){$('ficheAllStar').hidden=adversaireActive!=='allstar';adversairesUI.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adversaire===adversaireActive)));}
 selAdversaire.addEventListener('change',()=>{if(selAdversaire.disabled)return;adversaireActive=selAdversaire.value;if(adversaireActive===communeActive){adversaireActive=Object.keys(COMMUNES).find(x=>x!==communeActive);selAdversaire.value=adversaireActive;}actualiserBoutonsAdversaires();actualiserIdentites();sonSelection(adversaireActive)});
 // Le même gestionnaire natif tactile/clic sert avant et après le chargement 3D.
 window.__cttMenuOnChange=(type,id,st)=>{
@@ -455,12 +470,13 @@ let formationChoisie=['121','121'];
 const joueurs=[];
 // Effectif ALL STAR CI : cinq profils distincts, utilisés par l'IA et visibles dans le maillot.
 const ALLSTAR_ROSTER=[
- {name:'LE MUR',role:'Gardien',speed:0.98,vision:1.04,defense:1.16,finish:0.82},
- {name:'SENTINELLE',role:'Défenseur',speed:1.02,vision:1.00,defense:1.15,finish:0.88},
- {name:'MÉTRONOME',role:'Milieu',speed:1.04,vision:1.15,defense:1.02,finish:1.02},
- {name:'ÉLECTRON',role:'Ailier',speed:1.10,vision:1.05,defense:0.94,finish:1.08},
- {name:'FINISSEUR',role:'Attaquant',speed:1.06,vision:1.08,defense:0.90,finish:1.16}
+ {name:'LE MUR',role:'Gardien',speed:1.04,vision:1.04,defense:1.16,finish:0.82},
+ {name:'SENTINELLE',role:'Défenseur',speed:1.07,vision:1.00,defense:1.15,finish:0.88},
+ {name:'MÉTRONOME',role:'Milieu',speed:1.09,vision:1.15,defense:1.02,finish:1.02},
+ {name:'ÉLECTRON',role:'Ailier',speed:1.14,vision:1.05,defense:0.94,finish:1.08},
+ {name:'FINISSEUR',role:'Attaquant',speed:1.11,vision:1.08,defense:0.90,finish:1.16}
 ];
+$('rosterAllStar').innerHTML=ALLSTAR_ROSTER.map(p=>`<li><b>${p.name}</b> · ${p.role} · VIT ${Math.round(p.speed*80)} · VIS ${Math.round(p.vision*80)} · DÉF ${Math.round(p.defense*80)} · TIR ${Math.round(p.finish*80)}</li>`).join('');
 const KITS={
  allstar:{nom:'ALL STAR CI',base:'#f6c445',second:'#087b4b',short:'#e94b35',motif:'diagonale'},
  abobo:{nom:'ABOBO',base:'#f4bd18',second:'#202020',short:'#202020',motif:'bandes'},
@@ -496,7 +512,7 @@ for(let t=0;t<2;t++)ROLES.forEach((r,i)=>{
   mesh(new THREE.SphereGeometry(.27,10,8),peau,0,1.82,0,corps);
   mesh(new THREE.SphereGeometry(.28,10,8,0,7,0,1.3),'#14100e',-.03,1.86,0,corps);
   const shortMeshes=[];const jambes=[-.2,.2].map(z=>{const j=new THREE.Group();j.position.set(0,.8,z);corps.add(j);shortMeshes.push(box(.26,.35,.28,short,0,-.15,0,j));box(.19,.45,.2,peau,0,-.52,0,j);box(.36,.14,.22,'#111',.07,-.73,0,j);return j});
-  const bras=[];for(const z of[-.45,.45])bras.push(box(.16,.62,.16,maillot,0,1.15,z,corps));
+  const bras=[];for(const z of[-.45,.45]){const b=box(.16,.62,.16,maillot,0,1.45,z,corps);b.geometry.translate(0,-.3,0);box(.13,.13,.13,peau,0,-.65,0,b);bras.push(b)}
   joueurs.push({t,i,gk,p,corps,jambes,o:ombre(),torse,bras,shortMeshes,x:0,z:0,vx:0,vz:0,dx:t?-1:1,dz:0,role:r,roleName:gk?'Gardien':roleChoisi[t][i-1],allStar:t===1?ALLSTAR_ROSTER[i]:null,pas:0,tacle:0,sonne:0,cd:0,tenu:0});
 });
 maillotsReady=true;appliquerMaillots();actualiserIdentites();construireTactique();
@@ -537,7 +553,7 @@ let cttCloud=null,cttCloudUser=null;
 function statutCloud(message){const el=$('statutClassementGlobal');if(el)el.textContent=message;}
 async function synchroniserProfilCloud(){
  if(!cttCloud||!cttCloudUser)return;
- const row={id:cttCloudUser.id,pseudo:profil.pseudo,matchs:profil.matchs,victoires:profil.victoires,nuls:profil.nuls,defaites:profil.defaites,buts_pour:profil.butsPour,buts_contre:profil.butsContre,updated_at:new Date().toISOString()};
+ const row={id:cttCloudUser.id,pseudo:profil.pseudo};
  const {error}=await cttCloud.from('player_profiles').upsert(row,{onConflict:'id'});
  if(error)throw error;
 }
@@ -549,6 +565,11 @@ async function chargerClassementCloud(){
  if(!data||!data.length){const li=document.createElement('li');li.textContent='Aucun résultat cloud pour le moment.';ol.append(li);return;}
  data.forEach((p,i)=>{const li=document.createElement('li');li.textContent=`${p.pseudo||'Joueur'} — ${p.victoires||0} V · ${p.matchs||0} matchs · ${p.buts_pour||0} buts`;ol.append(li)});
 }
+async function recupererProfilCloud(){const {data}=await cttCloud.from('player_profiles').select('*').eq('id',cttCloudUser.id).maybeSingle();
+ if(data&&data.matchs>=profil.matchs){Object.assign(profil,{pseudo:data.pseudo,matchs:data.matchs,victoires:data.victoires,nuls:data.nuls,defaites:data.defaites,butsPour:data.buts_pour,butsContre:data.buts_contre});sauvegarderProfil();afficherProfil();actualiserCosmetiques()}}
+async function compteDurable(recuperer){const email=$('emailCompte').value.trim();if(!cttCloud){statutCloud('Compte indisponible : la base Supabase n’est pas encore configurée.');return}if(!/^\S+@\S+\.\S+$/.test(email)){statutCloud('Entre une adresse e-mail valide.');return}
+ const options={emailRedirectTo:location.origin+location.pathname};const {error}=recuperer?await cttCloud.auth.signInWithOtp({email,options:{...options,shouldCreateUser:false}}):await cttCloud.auth.updateUser({email},options);
+ statutCloud(error?'Échec : '+error.message:'E-mail envoyé : ouvre le lien reçu sur ce téléphone.')}
 async function initialiserCloud(){
  const cfg=window.CTT_SUPABASE_CONFIG||{};
  if(!cfg.url||!cfg.anonKey){statutCloud('Base cloud non configurée : sauvegarde locale active.');return;}
@@ -558,14 +579,14 @@ async function initialiserCloud(){
   let {data,error}=await cttCloud.auth.getSession();if(error)throw error;
   if(!data.session){const r=await cttCloud.auth.signInAnonymously();if(r.error)throw r.error;data={session:r.data.session};}
   cttCloudUser=data.session.user;
-  await synchroniserProfilCloud();await chargerClassementCloud();
+  await recupererProfilCloud();await synchroniserProfilCloud();await chargerClassementCloud();
   statutCloud('☁️ Sauvegarde cloud connectée. Classement communautaire indicatif (résultats non arbitrés par serveur).');
  }catch(e){console.warn('Supabase:',e);statutCloud('Cloud non disponible : tes résultats restent sauvegardés sur cet appareil. Vérifie la configuration Supabase.');}
 }
-async function envoyerMatchCloud(a,b){
+async function envoyerMatchCloud(a,b,mode='solo',moi=communeActive,lui=adversaireActive){
  if(!cttCloud||!cttCloudUser)return;
  try{
-  const {error}=await cttCloud.from('match_results').insert({player_id:cttCloudUser.id,team_id:communeActive,opponent_id:adversaireActive,score_for:a,score_against:b,mode:'solo'});
+  const {error}=await cttCloud.from('match_results').insert({player_id:cttCloudUser.id,team_id:moi,opponent_id:lui,score_for:a,score_against:b,mode});
   if(error)throw error;
   await synchroniserProfilCloud();await chargerClassementCloud();
  }catch(e){console.warn('Enregistrement cloud:',e);statutCloud('Match conservé localement ; synchronisation cloud à réessayer.');}
@@ -580,7 +601,7 @@ function exporterStatistiques(){
  const payload={schema:'cam-tchin-tchin-stats',version:1,exportedAt:new Date().toISOString(),profile:{pseudo:profil.pseudo,matchs:profil.matchs,victoires:profil.victoires,nuls:profil.nuls,defaites:profil.defaites,butsPour:profil.butsPour,butsContre:profil.butsContre},communes:palmares,zebie:{stage:zebie.stage,wins:zebie.wins,losses:zebie.losses,attempts:zebie.attempts,allStarAttempts:zebie.allStarAttempts,allStarWins:zebie.allStarWins,allStarDraws:zebie.allStarDraws,allStarGoalsFor:zebie.allStarGoalsFor,allStarGoalsAgainst:zebie.allStarGoalsAgainst}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cam-tchin-tchin-statistiques.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function enregistrerMatchLocal(a,b){if(netRole!=='none'||modeLocal)return;profil.matchs++;profil.butsPour+=a;profil.butsContre+=b;if(a>b)profil.victoires++;else if(a===b)profil.nuls++;else profil.defaites++;for(const [id,pour,contre] of [[communeActive,a,b],[adversaireActive,b,a]]){const v=palmares[id]||(palmares[id]={matchs:0,victoires:0,nuls:0,defaites:0,butsPour:0,butsContre:0,points:0});v.matchs++;v.butsPour+=pour;v.butsContre+=contre;if(pour>contre){v.victoires++;v.points+=3}else if(pour===contre){v.nuls++;v.points++}else v.defaites++;}sauvegarderProfil();afficherProfil();actualiserCosmetiques();envoyerMatchCloud(a,b)}
+function enregistrerMatchLocal(a,b){if(netRole!=='none'&&netReady){const g=netRole==='guest';envoyerMatchCloud(g?b:a,g?a:b,'en_ligne',g?adversaireActive:communeActive,g?communeActive:adversaireActive)}if(netRole!=='none'||modeLocal)return;profil.matchs++;profil.butsPour+=a;profil.butsContre+=b;if(a>b)profil.victoires++;else if(a===b)profil.nuls++;else profil.defaites++;for(const [id,pour,contre] of [[communeActive,a,b],[adversaireActive,b,a]]){const v=palmares[id]||(palmares[id]={matchs:0,victoires:0,nuls:0,defaites:0,butsPour:0,butsContre:0,points:0});v.matchs++;v.butsPour+=pour;v.butsContre+=contre;if(pour>contre){v.victoires++;v.points+=3}else if(pour===contre){v.nuls++;v.points++}else v.defaites++;}sauvegarderProfil();afficherProfil();actualiserCosmetiques();envoyerMatchCloud(a,b)}
 const TOURNOI_KEY='cam-tchin-tchin-coupe-v1';let tournoi={active:false,home:'abobo',opponents:[],phase:0,finalist:'',wins:0,played:0,champion:false};let tournoiActif=false;
 try{const saved=JSON.parse(localStorage.getItem(TOURNOI_KEY)||'null');if(saved&&typeof saved==='object')tournoi={...tournoi,...saved}}catch(_){ }
 function sauvegarderTournoi(){try{localStorage.setItem(TOURNOI_KEY,JSON.stringify(tournoi))}catch(_){}}
@@ -589,11 +610,14 @@ function activerTournoi(){if(netReady||netRole==='guest'){statutReseau('La Coupe
 function resultatTournoi(a,b){if(!tournoiActif||netRole!=='none'||modeLocal)return;tournoi.played++;if(a>b){tournoi.wins++;if(tournoi.phase===0){tournoi.phase=1;const candidats=tournoi.opponents.slice(1);tournoi.finalist=candidats[Math.floor(Math.random()*candidats.length)];$('aide').textContent=`Demi-finale gagnée ! La finale sera contre ${COMMUNES[tournoi.finalist].nom}.`}else{tournoi.active=false;tournoi.champion=true;tournoiActif=false;$('aide').textContent='🏆 CHAMPION DE LA COUPE DES QUARTIERS !';document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=false);$('adversaire').disabled=false;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=false);}}else{tournoi.active=false;tournoi.champion=false;tournoiActif=false;$('aide').textContent='Éliminé de la Coupe des quartiers. Tu peux relancer une nouvelle coupe.';document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=false);$('adversaire').disabled=false;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=false);}sauvegarderTournoi();afficherTournoi()}
 
 
+const HISTOIRE_ZEBIE=['Le premier derby : tout le quartier veut savoir si ton équipe est sérieuse.','La nouvelle circule au marché : on commence à parler de toi.','Sous le soleil, personne ne te fera de cadeau.','Les vieux pères du quartier viennent voir jouer.','Ton nom arrive dans les maquis.','Mi-parcours : maintenant, on t’attend au tournant.','Les tchatcheurs doutent encore. Réponds sur le terrain.','Les tribunes se remplissent avant le coup d’envoi.','Quatre matchs avant la gloire.','L’adversaire a étudié ton jeu.','Dernier derby avant la grande finale.','ALL STAR CI : les meilleurs du pays. Le match de ta vie.'];
+const objectifZebie=s=>s>=11?'Objectif : gagner la finale (étoiles : 2 buts d’écart, but encaissé : 0).':s<4?'Objectif : gagner. Étoiles : 2 buts d’écart, but encaissé : 0.':'Objectif : gagner un adversaire plus fort. Étoiles : 2 buts d’écart, but encaissé : 0.';
+const etoilesZebie=(a,b)=>a>b?1+(a-b>=2)+(b===0):0;
 function adversaireZebie(stage){const autres=zebieCommunes.filter(id=>id!==zebie.home);return stage>=11?'allstar':autres[stage]||autres[0]}
 function niveauZebie(stage){return .8+ZEBIE_LEVELS[Math.min(11,Math.max(0,stage))]*.25}
-function afficherZebie(){const p=$('zebieProgress'),st=$('zebieStats');if(!p||!st)return;const done=zebie.completed?12:zebie.stage;p.textContent=zebie.completed?'🏆 PARCOURS TERMINÉ — ALL STAR VAINCU':`ÉTAPE ${Math.min(12,zebie.stage+1)}/12 · ${zebie.stage===11?'FINALE ALL STAR CI':COMMUNES[adversaireZebie(zebie.stage)].nom}`;const taux=zebie.attempts?Math.round(zebie.wins/zebie.attempts*100):0, tauxFinale=zebie.allStarAttempts?Math.round(zebie.allStarWins/zebie.allStarAttempts*100):0, defaitesFinale=Math.max(0,zebie.allStarAttempts-zebie.allStarWins-zebie.allStarDraws), moyenneButs=zebie.allStarAttempts?`${(zebie.allStarGoalsFor/zebie.allStarAttempts).toFixed(1)}–${(zebie.allStarGoalsAgainst/zebie.allStarAttempts).toFixed(1)}`:'—', fiabilite=zebie.allStarAttempts<20?'Échantillon trop faible pour conclure (objectif : au moins 20 essais).':'Échantillon initial exploitable ; poursuivre les essais pour confirmer la difficulté.';st.textContent=`${Math.min(11,done)}/11 communes conquises · ${Math.max(0,11-Math.min(11,done))} restantes · ${zebie.wins} victoires / ${zebie.losses} défaites · Réussite globale : ${taux}% · Finale ALL STAR : ${zebie.allStarWins} V / ${zebie.allStarDraws} N / ${defaitesFinale} D en ${zebie.allStarAttempts} essais (${tauxFinale}%) · Buts moyens joueur–ALL STAR : ${moyenneButs}. ${fiabilite}`;$('bZebie').textContent=zebie.completed?'REJOUER LE PARCOURS':'CONTINUER LE PARCOURS'}
-function activerZebie(){if(netReady||netRole==='guest'){statutReseau('Le parcours ZÉBIÉ se joue en solo. Quitte le salon pour continuer.');return}if($('modeMulti').value!=='solo')$('modeMulti').value='solo';tournoiActif=false;afficherTournoi();document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=true);$('adversaire').disabled=true;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=true);if(zebie.completed)zebie={home:communeActive,stage:0,wins:0,losses:0,attempts:0,allStarAttempts:0,allStarWins:0,allStarDraws:0,allStarGoalsFor:0,allStarGoalsAgainst:0,completed:false};if(zebie.stage===0&&zebie.wins===0)zebie.home=communeActive;zebieActive=true;const adv=adversaireZebie(zebie.stage);if(adv===zebie.home){zebie.home='abobo';}choisirCommune(zebie.home);adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;actualiserIdentites();M.niv=niveauZebie(zebie.stage);for(const b of $('niv').children)b.setAttribute('aria-pressed','false');$('aide').textContent=`Parcours ZÉBIÉ · Étape ${zebie.stage+1}/12 : ${zebie.stage===11?'la finale contre l’équipe ALL STAR CI':COMMUNES[adversaireActive].nom}. Une victoire débloque la suite.`;afficherZebie();}
-function resultatZebie(a,b){if(!zebieActive||netRole!=='none'||modeLocal)return;const stage=zebieStageAtKickoff;if(stage<0)return;zebie.attempts++;if(stage===11){zebie.allStarAttempts++;zebie.allStarGoalsFor+=a;zebie.allStarGoalsAgainst+=b;if(a===b)zebie.allStarDraws++;}if(a>b){zebie.wins++;if(stage===11){zebie.allStarWins++;zebie.completed=true;}else zebie.stage=Math.max(zebie.stage,stage+1);}else{zebie.losses++;}sauvegarderZebie();afficherZebie();const msg=a>b?(stage===11?'🏆 ALL STAR VAINCU ! TU ES LE ROI DU TCHIN TCHIN.':'Victoire ! La prochaine commune est débloquée.'):'Défaite : tu peux retenter cette étape. Ta progression est conservée.';$('aide').textContent=msg+' Score : '+a+' - '+b;}
+function afficherZebie(){const p=$('zebieProgress'),st=$('zebieStats');if(!p||!st)return;const done=zebie.completed?12:zebie.stage;p.textContent=zebie.completed?'🏆 PARCOURS TERMINÉ — ALL STAR VAINCU':`ÉTAPE ${Math.min(12,zebie.stage+1)}/12 · ${zebie.stage===11?'FINALE ALL STAR CI':COMMUNES[adversaireZebie(zebie.stage)].nom}`;p.textContent+=zebie.completed?'':` — ${HISTOIRE_ZEBIE[Math.min(11,zebie.stage)]} ${objectifZebie(zebie.stage)}`;p.textContent+=` ★ ${Object.values(zebie.etoiles||{}).reduce((x,y)=>x+y,0)}/36`;const taux=zebie.attempts?Math.round(zebie.wins/zebie.attempts*100):0, tauxFinale=zebie.allStarAttempts?Math.round(zebie.allStarWins/zebie.allStarAttempts*100):0, defaitesFinale=Math.max(0,zebie.allStarAttempts-zebie.allStarWins-zebie.allStarDraws), moyenneButs=zebie.allStarAttempts?`${(zebie.allStarGoalsFor/zebie.allStarAttempts).toFixed(1)}–${(zebie.allStarGoalsAgainst/zebie.allStarAttempts).toFixed(1)}`:'—', fiabilite=zebie.allStarAttempts<20?'Échantillon trop faible pour conclure (objectif : au moins 20 essais).':'Échantillon initial exploitable ; poursuivre les essais pour confirmer la difficulté.';st.textContent=`${Math.min(11,done)}/11 communes conquises · ${Math.max(0,11-Math.min(11,done))} restantes · ${zebie.wins} victoires / ${zebie.losses} défaites · Réussite globale : ${taux}% · Finale ALL STAR : ${zebie.allStarWins} V / ${zebie.allStarDraws} N / ${defaitesFinale} D en ${zebie.allStarAttempts} essais (${tauxFinale}%) · Buts moyens joueur–ALL STAR : ${moyenneButs}. ${fiabilite}`;$('bZebie').textContent=zebie.completed?'REJOUER LE PARCOURS':'CONTINUER LE PARCOURS'}
+function activerZebie(){if(netReady||netRole==='guest'){statutReseau('Le parcours ZÉBIÉ se joue en solo. Quitte le salon pour continuer.');return}if($('modeMulti').value!=='solo')$('modeMulti').value='solo';tournoiActif=false;afficherTournoi();document.querySelectorAll('#communes button,#niv button').forEach(x=>x.disabled=true);$('adversaire').disabled=true;adversairesUI.querySelectorAll('button').forEach(b=>b.disabled=true);if(zebie.completed)zebie={...zebie,home:communeActive,stage:0,wins:0,losses:0,attempts:0,completed:false,etoiles:{}};if(zebie.stage===0&&zebie.wins===0)zebie.home=communeActive;zebieActive=true;const adv=adversaireZebie(zebie.stage);if(adv===zebie.home){zebie.home='abobo';}choisirCommune(zebie.home);adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;actualiserIdentites();M.niv=niveauZebie(zebie.stage);for(const b of $('niv').children)b.setAttribute('aria-pressed','false');$('aide').textContent=`Parcours ZÉBIÉ · Étape ${zebie.stage+1}/12 : ${zebie.stage===11?'la finale contre l’équipe ALL STAR CI':COMMUNES[adversaireActive].nom}. Une victoire débloque la suite.`;afficherZebie();}
+function resultatZebie(a,b){if(!zebieActive||netRole!=='none'||modeLocal)return;const stage=zebieStageAtKickoff;if(stage<0)return;zebie.attempts++;if(stage===11){zebie.allStarAttempts++;zebie.allStarGoalsFor+=a;zebie.allStarGoalsAgainst+=b;if(a===b)zebie.allStarDraws++;}if(a>b){zebie.etoiles={...zebie.etoiles,[stage]:Math.max(zebie.etoiles?.[stage]||0,etoilesZebie(a,b))};zebie.wins++;if(stage===11){zebie.allStarWins++;zebie.completed=true;}else zebie.stage=Math.max(zebie.stage,stage+1);}else{zebie.losses++;}sauvegarderZebie();afficherZebie();const msg=a>b?(stage===11?'🏆 ALL STAR VAINCU ! TU ES LE ROI DU TCHIN TCHIN.':'Victoire ! La prochaine commune est débloquée.'):'Défaite : tu peux retenter cette étape. Ta progression est conservée.';$('aide').textContent=msg+' Score : '+a+' - '+b;}
 
 let actif=joueurs[4],actifB=joueurs[9],modeLocal=false;
 let peer=null,netConn=null,netRole='none',netReady=false,remoteInput={x:0,y:0,sprint:false,charge:0};let netLast=0,netRoom='';
@@ -602,7 +626,7 @@ const choisir=a=>a[Math.floor(Math.random()*a.length)];
 function placer(engage){
   for(const j of joueurs){const s=j.t?-1:1;j.x=j.role[0]*s;j.z=j.role[1];j.vx=j.vz=0;j.tacle=j.sonne=j.cd=j.tenu=0;j.dx=s;j.dz=0}
   const e=joueurs[engage*5+4];e.x=engage?.8:-.8;e.z=0;
-  Object.assign(bal,{x:0,y:R,z:0,vx:0,vy:0,vz:0,porteur:null,dernier:null,puissant:0});armement=[0,0];actif=joueurs[4];actifB=joueurs[9];
+  Object.assign(bal,{x:0,y:R,z:0,vx:0,vy:0,vz:0,porteur:null,dernier:null,puissant:0});armement=[0,0];actif=joueurs[4];actifB=joueurs[9];elan[0]=elan[1]=5;recup[0]=recup[1]=0;dernierePossession=-1;
 }
 function score(){$('pts').textContent=M.score[0]+' - '+M.score[1];const s=Math.ceil(M.temps);$('temps').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const enfoncer=(sel,attr,val)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x.dataset[attr]===String(val)));
@@ -616,11 +640,11 @@ function majSalon(){const invite=netRole==='guest'&&netReady,ligne=netReady;if(l
     enfoncer('[data-commune]','commune',invite?(monChoix||adversaireActive):communeActive)}
   if(invite){enfoncer('[data-surface]','surface',surfaceActive);$('jouer').textContent=pretInvite?'PRÊT ✓ (annuler)':'JE SUIS PRÊT'}
   else if(netRole==='host')$('jouer').textContent=!netReady?'LANCER LE MATCH':pretInvite?'LANCER LE MATCH':'EN ATTENTE : AMI PAS PRÊT'}
-function diffuserSalon(){if(netRole!=='host')return;majSalon();if(netReady&&netConn)netConn.send({type:'salon',commune:communeActive,adversaire:adversaireActive,surface:surfaceActive,duree:M.duree,pret:pretInvite})}
+function diffuserSalon(){if(netRole!=='host')return;if(netReady&&adversaireActive==='allstar'){adversaireActive=communeActive==='cocody'?'plateau':'cocody';selAdversaire.value=adversaireActive;actualiserBoutonsAdversaires();actualiserIdentites()}majSalon();if(netReady&&netConn)netConn.send({type:'salon',commune:communeActive,adversaire:adversaireActive,surface:surfaceActive,duree:M.duree,pret:pretInvite})}
 function statutReseau(t){const e=$('etatReseau');if(e)e.textContent=t}
 // STUN public gratuit pour améliorer la traversée NAT entre réseaux différents.
 // Un relais TURN reste nécessaire sur certains réseaux mobiles/entreprises et n'est pas configuré sans fournisseur validé.
-const PEER_OPTIONS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+const PEER_OPTIONS=window.CTT_PEER_OPTIONS||{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
 function chargerPeer(){return new Promise((resolve,reject)=>{if(window.Peer)return resolve();
   const urls=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];let i=0;
   (function essai(){if(i>=urls.length)return reject(Error('Impossible de charger le service de connexion. Vérifie Internet.'));
@@ -697,7 +721,7 @@ const estTactile=()=>('ontouchstart' in window)||navigator.maxTouchPoints>0||mat
 function tactileSiTelephone(){if(estTactile())tactile()}
 function lancer(){if(netRole==='guest'){if(netReady&&netConn){pretInvite=!pretInvite;netConn.send({type:'pret',pret:pretInvite});majSalon()}return}
   if(netReady&&!pretInvite){statutReseau('Attends que ton ami appuie sur « Je suis prêt ».');return}
-  modeLocal=!netReady&&$('modeMulti').value==='local';$('sB').textContent=KITS[adversaireActive].nom;if(tournoiActif&&!modeLocal&&!netReady){adversaireActive=tournoi.phase===0?tournoi.opponents[0]:tournoi.finalist;$('adversaire').value=adversaireActive;actualiserIdentites();}if(zebieActive&&!modeLocal&&!netReady){zebieStageAtKickoff=zebie.stage;adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;M.niv=niveauZebie(zebie.stage);actualiserIdentites();}else zebieStageAtKickoff=-1;appliquerTactique();M.score=[0,0];M.temps=M.duree;lancerInterne();if(zebieActive&&zebieStageAtKickoff===11){$('sB').textContent='ALL STAR CI';$('identites').textContent='ALL STAR CI — '+ALLSTAR_ROSTER.map((p,i)=>`${i+1}. ${p.name} (${p.role})`).join(' · ')+'. Effectif spécial : profils de vitesse, vision, défense et finition distincts.';}
+  modeLocal=!netReady&&$('modeMulti').value==='local';if(!zebieActive)M.niv=+document.querySelector('#niv button[aria-pressed=true]').dataset.v;$('sB').textContent=KITS[adversaireActive].nom;if(tournoiActif&&!modeLocal&&!netReady){adversaireActive=tournoi.phase===0?tournoi.opponents[0]:tournoi.finalist;$('adversaire').value=adversaireActive;actualiserIdentites();}if(zebieActive&&!modeLocal&&!netReady){zebieStageAtKickoff=zebie.stage;adversaireActive=adversaireZebie(zebie.stage);$('adversaire').value=adversaireActive;M.niv=niveauZebie(zebie.stage);actualiserIdentites();}else zebieStageAtKickoff=-1;appliquerTactique();M.score=[0,0];M.temps=M.duree;lancerInterne();if(zebieActive&&zebieStageAtKickoff===11){$('sB').textContent='ALL STAR CI';$('identites').textContent='ALL STAR CI — '+ALLSTAR_ROSTER.map((p,i)=>`${i+1}. ${p.name} (${p.role})`).join(' · ')+'. Effectif spécial : profils de vitesse, vision, défense et finition distincts.';}
   if(netRole==='host'&&netReady)netConn.send({type:'start',duree:M.duree,commune:communeActive,adversaire:adversaireActive,surface:surfaceActive});
   pretInvite=false;
   const finale=zebieActive&&zebieStageAtKickoff===11;dire(finale?`🏆 FINALE ALL STAR ! ${KITS[communeActive].nom} défie l'élite du Tchin Tchin sur ${SOL.nom} !`:`Coup d'envoi : ${KITS[communeActive].nom} contre ${KITS[adversaireActive].nom} — ${SOL.nom} !`);if(finale){supporters();melodieEquipe(communeActive,true);bip(1750,.55,.2,'square')}else bip(2100,.35,.15,'square')}
@@ -716,15 +740,15 @@ function tirer(j,force,power=false,reglage){if(!aPortee(j))return false;const s=
   const vers=power||j.dx*s>-.2;const cz=clamp(j.z*.18+j.dz*1.7,-BUT+.25,BUT-.25)+rnd(-.48,.48);
   const direction=vers?s*L-j.x:j.dx;
   const puissance=clamp(+(reglage??$("curseurTir").value)||23,12,32);
-  const v=(puissance+force*5)*(power?1.72:1);
+  const v=(puissance+force*5)*(power?1.72:1)*trait(j.t,'tir');
   frapper(j,direction,vers?cz-j.z:j.dz,v,power?5.8:2.1+3.1*force*force);
-  if(power){powershots[j.t]--;armement[j.t]=0;bal.puissant=1;M.bruit=1;bip(90,.5,.3,'sawtooth',40)}
+  if(power){powershots[j.t]--;armement[j.t]=0;bal.puissant=1;bal.depuisCampAdverse=s*j.x>0;if(bal.depuisCampAdverse){bal.vx*=1.08;bal.vz*=1.08}M.bruit=1;bip(90,.5,.3,'sawtooth',40)}
   return true}
 function passer(j,reglage){if(!aPortee(j))return false;let best=null,sc=-1e9;
   for(const k of joueurs){if(k.t!==j.t||k===j)continue;const d=dist(j,k);if(d<2)continue;
     const al=((k.x-j.x)*j.dx+(k.z-j.z)*j.dz)/d;const v=al*14-d*.3-(k.gk?8:0);if(v>sc){sc=v;best=k}}
   if(!best)return false;const tx=best.x+best.vx*.35,tz=best.z+best.vz*.35,d=Math.hypot(tx-j.x,tz-j.z);
-  frapper(j,tx-j.x,tz-j.z,clamp(+(reglage??$("curseurPasse").value)||15,6,24), d>13?2.8:.6);if(j.t===0)actif=best;return true}
+  frapper(j,tx-j.x,tz-j.z,clamp(+(reglage??$("curseurPasse").value)||15,6,24)*trait(j.t,'passe'), d>13?2.8:.6);if(j.t===0)actif=best;return true}
 function tacler(j){if(j.tacle>0||j.sonne>0||j.cd>0||bal.porteur===j)return;j.tacle=.45;j.cd=1.1;j.vx=j.dx*11;j.vz=j.dz*11;tam(.12)}
 
 // ---------- commandes ----------
@@ -802,7 +826,7 @@ $('bSon').onclick=()=>{son=!son;$('bSon').textContent='Son : '+(son?'oui':'non')
 // ---------- intelligence des joueurs ----------
 function vers(j,x,z,v){const dx=x-j.x,dz=z-j.z,d=Math.hypot(dx,dz);if(d<.3)return[0,0];const k=Math.min(1,d/1.5)*v/d;return[dx*k,dz*k]}
 function ia(j,chasseurs){
-  const s=j.t?-1:1,allStar=j.t===1&&adversaireActive==='allstar',niv=j.t?(allStar?Math.max(M.niv,1.15):M.niv):.95,profilAllStar=allStar?(j.allStar?.speed||1):1,v=SOL.vitesse*niv*profilAllStar;
+  const s=j.t?-1:1,allStar=j.t===1&&adversaireActive==='allstar',niv=j.t?(allStar?Math.max(M.niv,1.12):M.niv):.95,profilAllStar=allStar?(j.allStar?.speed||1):1,v=SOL.vitesse*niv*profilAllStar*boost(j.t);
   // En ZÉBIÉ, la difficulté renforce aussi les décisions : lecture du jeu, pressing et choix de passe/tir.
   const intelligence=j.t?(allStar?clamp(.78+(j.allStar?.vision||1)*.22,0,1):clamp((M.niv-.8)/.25,0,1)):.48;
   const profilDefense=allStar?(j.allStar?.defense||1):1;
@@ -817,6 +841,7 @@ function ia(j,chasseurs){
     const gx=s*L-j.x,gz=-j.z,dg=Math.hypot(gx,gz);
     const adv=joueurs.filter(k=>k.t!==j.t).sort((a,b)=>dist(a,j)-dist(b,j))[0];
     j.dx=gx/dg;j.dz=gz/dg;
+    if(j.t&&allStar&&powershots[1]>0&&s*j.x>1&&dg<17&&j.tenu>.2&&Math.random()<.025){tirPuissant(j);return[0,0]}
     if(dg<9.5-intelligence*1.6&&j.tenu>.45-intelligence*.18){tirer(j,rnd(.15,.7)*(allStar?(j.allStar?.finish||1):1));return[0,0]}
     if(dist(adv,j)<2.8&&j.tenu>.48&&Math.random()<(.05+intelligence*.20)){if(passer(j))return[0,0]}
     if(allStar&&dist(adv,j)<4.4&&j.tenu>.32&&Math.random()<.22){if(passer(j))return[0,0]}
@@ -824,11 +849,11 @@ function ia(j,chasseurs){
     const n=Math.hypot(j.dx+ex,j.dz+ez);return[(j.dx+ex)/n*v*.93,(j.dz+ez)/n*v*.93]}
   if(chasseurs[j.t]===j){
     const c=bal.porteur;
-    if(c&&c.t!==j.t&&!c.gk&&dist(j,c)<2.5+intelligence*.45&&Math.random()<clamp((.012+intelligence*.028)*niv*profilDefense,0,.12)){const d=dist(j,c)||1;j.dx=(c.x-j.x)/d;j.dz=(c.z-j.z)/d;tacler(j)}
+    if(c&&c.t!==j.t&&!c.gk&&dist(j,c)<2.5+intelligence*.45&&Math.random()<clamp((.012+intelligence*.028)*niv*profilDefense*trait(j.t,'pressing'),0,.16)){const d=dist(j,c)||1;j.dx=(c.x-j.x)/d;j.dz=(c.z-j.z)/d;tacler(j)}
     return vers(j,bal.x+bal.vx*(.25+intelligence*.18),bal.z+bal.vz*(.25+intelligence*.18),c&&c.t!==j.t?v*.94:v)}
   const attaque=bal.porteur&&bal.porteur.t===j.t;
   const tx=clamp(j.role[0]*s+bal.x*.65+(attaque?s*5:-s*1.5),-L+2,L-2),tz=clamp(j.role[1]+bal.z*.35,-l+1,l-1);
-  return vers(j,tx,tz,v*.85);
+  return vers(j,tx,tz,v*.85*trait(j.t,'appui'));
 }
 
 // ---------- simulation (pas fixe de 1/60 s) ----------
@@ -849,15 +874,15 @@ function step(dt){
     if(armement[t]>0&&j.sonne<=0&&j.tacle<=0&&(bal.porteur===j||j.cd<=0)&&aPortee(j))tirPuissant(j)}
   for(const j of joueurs){
     j.cd=Math.max(0,j.cd-dt);if(bal.porteur===j)j.tenu+=dt;else j.tenu=0;
-    let cx=0,cz=0,a=SOL.accel;
+    let cx=0,cz=0,a=SOL.accel*trait(j.t,'accel');
     if(j.tacle>0){j.tacle-=dt;a=0;j.vx*=1-2.2*dt/SOL.glisse;j.vz*=1-2.2*dt/SOL.glisse;poussiere(j.x,j.z,1);trace(j.x,j.z,Math.atan2(j.vz,j.vx),true);if(j.tacle<=0)j.sonne=.3}
     else if(j.sonne>0){j.sonne-=dt}
     else if(!jeu){}
-    else if((j===actif&&!modeLocal)||(modeLocal&&(j===actif||j===actifB))||(netRole==='host'&&netReady&&j===actifB)){
+    else if((j===actif&&!modeLocal&&!M.auto)||(modeLocal&&(j===actif||j===actifB))||(netRole==='host'&&netReady&&j===actifB)){
       const distant=netRole==='host'&&netReady&&j===actifB,p2=modeLocal&&j===actifB;
       const d=distant?(performance.now()-remoteInput.t<500?remoteInput:{x:0,z:0}):p2?direction(false,true,false):direction(true,!modeLocal,true);
       const sprint=distant?!!d.sprint:p2?touches.ShiftRight:(touches.ShiftLeft||sprintT);
-      const v=SOL.vitesse*(sprint?1.25:1)*(bal.porteur===j?.93:1);
+      const v=SOL.vitesse*boost(j.t)*(sprint?trait(j.t,'sprint',1.25):1)*(bal.porteur===j?.93:1);
       cx=(d.x||0)*v;cz=(d.z||0)*v;
     }else[cx,cz]=ia(j,chasseurs);
     if(a){const dx=cx-j.vx,dz=cz-j.vz,d=Math.hypot(dx,dz),m=a*dt;if(d>m){j.vx+=dx/d*m;j.vz+=dz/d*m}else{j.vx=cx;j.vz=cz}}
@@ -870,8 +895,10 @@ function step(dt){
   if(!jeu){bal.vx*=.9;bal.vz*=.9}
   // tacle : arrache le ballon
   for(const j of joueurs)if(j.tacle>0&&jeu){const c=bal.porteur;
-    if(c&&c.t!==j.t&&dist(j,c)<1.3){bal.puissant=0;bal.porteur=null;c.sonne=.7;c.cd=.8;bal.dernier=j;bal.vx=j.dx*9+rnd(-2,2);bal.vz=j.dz*9+rnd(-2,2);bal.vy=2;dire('Quel tacle !',1.4)}
+    if(c&&c.t!==j.t&&dist(j,c)<1.3*trait(j.t,'portee')*trait(c.t,'controle')){bal.puissant=0;bal.porteur=null;c.sonne=.7*trait(c.t,'sonne');c.cd=.8;bal.dernier=j;bal.vx=j.dx*9+rnd(-2,2);bal.vz=j.dz*9+rnd(-2,2);bal.vy=2;dire('Quel tacle !',1.4)}
     else if(!c&&Math.hypot(bal.x-j.x,bal.z-j.z)<1.1&&bal.y<1){bal.puissant=0;bal.dernier=j;bal.vx=j.dx*13;bal.vz=j.dz*13;bal.vy=1.5}}
+  for(let t=0;t<2;t++){elan[t]=Math.max(0,elan[t]-dt);recup[t]=Math.max(0,recup[t]-dt)}
+  if(bal.porteur&&bal.porteur.t!==dernierePossession){if(dernierePossession>=0)recup[bal.porteur.t]=3;dernierePossession=bal.porteur.t}
   if(bal.porteur){const j=bal.porteur,k=Math.min(1,dt*18),h=j.gk?1.1:R;
     const tx=j.x+j.dx*.75,tz=j.z+j.dz*.75;
     bal.x+=(tx-bal.x)*k;bal.z+=(tz-bal.z)*k;bal.y+=(h-bal.y)*k;bal.vx=j.vx;bal.vz=j.vz;bal.vy=0;
@@ -893,15 +920,15 @@ function step(dt){
     if(Math.abs(bal.z)>l){bal.z=Math.sign(bal.z)*l;bal.vz*=-.6;bal.puissant=0}
     if(bal.puissant){poussiere(bal.x,bal.z,1);if(Math.hypot(bal.vx,bal.vz)<14)bal.puissant=0}
     if(jeu){let best=null,bd=1e9;
-      for(const j of joueurs){if(j.cd>0||j.sonne>0||j.tacle>0)continue;const d=Math.hypot(bal.x-j.x,bal.z-j.z);if(d<(j.gk?1.55:.95)&&bal.y<(j.gk?2.6:1.3)&&d<bd){bd=d;best=j}}
+      for(const j of joueurs){if(j.cd>0||j.sonne>0||j.tacle>0)continue;const d=Math.hypot(bal.x-j.x,bal.z-j.z);if(d<(j.gk?(equipeDe(j.t)==='allstar'?1.55:1.48):.95*(bal.dernier&&bal.dernier.t===j.t?trait(j.t,'reception'):1))&&bal.y<(j.gk?2.6:1.3)&&d<bd){bd=d;best=j}}
       if(best){const v=Math.hypot(bal.vx,bal.vz);
         if(bal.puissant){
           // powershot : traverse les joueurs, le gardien ne l'arrête qu'une fois sur quatre
           best.cd=.6;
-          if(best.gk){if(Math.random()<.25){bal.puissant=0;bal.vx*=-.35;bal.vz=rnd(-9,9);bal.vy=3;dire('Quelle parade !',1.4);tam(.3)}}
+          if(best.gk){if(Math.random()<(bal.depuisCampAdverse?.1:.3)){bal.puissant=0;bal.vx*=-.35;bal.vz=rnd(-9,9);bal.vy=3;dire('Quelle parade !',1.4);tam(.3)}}
           else if(best.t!==bal.dernier.t){best.sonne=.5}
         }
-        else if(best.gk&&v>17&&Math.random()<(best.t?.16:.13)){/* le tir passe */best.cd=.4}
+        else if(best.gk&&v>17&&Math.random()<(equipeDe(best.t)==='allstar'?.14:.19)){/* le tir passe */best.cd=.4}
         else if(best.gk&&v>15){bal.vx*=-.35;bal.vz=rnd(-9,9);bal.vy=3;best.cd=.4;dire('Quelle parade !',1.4);tam(.3)}
         else bal.porteur=bal.dernier=best}}
   }
@@ -927,6 +954,7 @@ function dessiner(dt){
   for(const j of joueurs){j.p.position.set(j.x,0,j.z);j.p.rotation.y=Math.atan2(-j.dz,j.dx);
     const a=Math.hypot(j.vx,j.vz)>.6?Math.sin(j.pas)*.8:0;
     j.jambes[0].rotation.z=a;j.jambes[1].rotation.z=-a;
+    const joie=M.etat==='but'&&j.t!==M.engage;j.bras[0].rotation.z=joie?2.7+Math.sin(M.horloge*12)*.25:-a*.9;j.bras[1].rotation.z=joie?2.7-Math.sin(M.horloge*12)*.25:a*.9;
     j.corps.rotation.z=j.tacle>0?1.15:j.sonne>0?-.4:0;j.corps.position.y=j.tacle>0?-.25:0;
     j.o.position.set(j.x,.02,j.z)}
   balle.position.set(bal.x,bal.y,bal.z);balle.material.emissive.set(bal.puissant?'#ff5a00':'#000000');balle.rotation.z-=bal.vx*dt*2;balle.rotation.x+=bal.vz*dt*2;
@@ -968,7 +996,7 @@ let avant=performance.now(),reste=0;
   if(netRole==='host')envoyerEtat();dessiner(dt)})();
 const invite=(new URLSearchParams(location.search).get('salon')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 if(invite.length===6){$('saisieCode').value=invite;rejoindreSalon();$('onlineBox').scrollIntoView({block:'center'});addEventListener('pointerdown',()=>audio(),{once:true})}
-$('exporterStats').addEventListener('click',exporterStatistiques);$('pseudoJoueur').addEventListener('change',()=>{profil.pseudo=$('pseudoJoueur').value.trim().slice(0,20)||'Joueur';sauvegarderProfil();afficherProfil();synchroniserProfilCloud().catch(()=>{})});
+$('bLierCompte').onclick=()=>compteDurable(false);$('bRetrouverCompte').onclick=()=>compteDurable(true);$('exporterStats').addEventListener('click',exporterStatistiques);$('pseudoJoueur').addEventListener('change',()=>{profil.pseudo=$('pseudoJoueur').value.trim().slice(0,20)||'Joueur';sauvegarderProfil();afficherProfil();synchroniserProfilCloud().catch(()=>{})});
 window.__test={cam,coins,etat:()=>({communeActive,adversaireActive,surfaceActive}),entree:()=>remoteInput,M,bal,joueurs,step,lancer,SOL,tirer,passer,powerShot,actif:()=>actif,pw:()=>powershots,choisirCommune,appliquerTactique};
 }
 // Chargement avec trois sources de secours : le jeu n'attache ses commandes

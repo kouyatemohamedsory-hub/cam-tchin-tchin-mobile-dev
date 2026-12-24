@@ -64,3 +64,40 @@ create policy "Players insert their own match records"
 grant select on public.player_profiles to anon, authenticated;
 grant insert, update on public.player_profiles to authenticated;
 grant select, insert on public.match_results to authenticated;
+
+-- ============ V10 : statistiques calculées par le serveur ============
+-- Réexécutable sans perte de données. Le navigateur ne peut plus écrire ses statistiques.
+revoke all on public.player_profiles from anon, authenticated;
+revoke all on public.match_results from anon, authenticated;
+grant select on public.player_profiles to anon, authenticated;
+grant insert (id, pseudo), update (id, pseudo) on public.player_profiles to authenticated;
+grant select on public.match_results to authenticated;
+grant insert (player_id, team_id, opponent_id, score_for, score_against, mode) on public.match_results to authenticated;
+
+create or replace function public.ctt_appliquer_match() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.score_for > 30 or new.score_against > 30 then
+    raise exception 'score invraisemblable';
+  end if;
+  new.played_at := now();
+  insert into player_profiles (id) values (new.player_id) on conflict (id) do nothing;
+  perform 1 from player_profiles where id = new.player_id for update;
+  if exists (select 1 from match_results where player_id = new.player_id and played_at > now() - interval '90 seconds') then
+    raise exception 'matchs trop rapprochés';
+  end if;
+  update player_profiles set
+    matchs = matchs + 1,
+    victoires = victoires + (new.score_for > new.score_against)::int,
+    nuls = nuls + (new.score_for = new.score_against)::int,
+    defaites = defaites + (new.score_for < new.score_against)::int,
+    buts_pour = buts_pour + new.score_for,
+    buts_contre = buts_contre + new.score_against,
+    updated_at = now()
+  where id = new.player_id;
+  return new;
+end $$;
+
+drop trigger if exists ctt_match on public.match_results;
+create trigger ctt_match before insert on public.match_results
+  for each row execute function public.ctt_appliquer_match();
